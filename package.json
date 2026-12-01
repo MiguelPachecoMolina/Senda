@@ -1,0 +1,13 @@
+{
+  "name": "senda",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Senda: metas, hábitos y pendientes. App web instalable con Firebase.",
+  "scripts": {
+    "build": "esbuild src/plataforma.js --bundle --format=esm --minify --target=es2020 --outfile=js/plataforma.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "firebase": "13.3.0"
+  }
+}

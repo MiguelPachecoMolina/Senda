@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada persona solo puede leer y escribir sus propios documentos:
+    // data/users/{uid}/metas, semanas, notas, ajustes y mes-AAAA-MM.
+    match /data/users/{uid}/{documento} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Todo lo demás queda cerrado.
+  }
+}
