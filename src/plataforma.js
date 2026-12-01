@@ -154,9 +154,10 @@ onAuthStateChanged(auth, (u) => {
     usuario = u;
     document.documentElement.classList.remove("sin-sesion");
     const nom = u.displayName || (u.email ? u.email.split("@")[0] : "Tu cuenta");
-    if ($("ajNom")) $("ajNom").textContent = nom;
+    if ($("ajNom")) { $("ajNom").dataset.def = nom; $("ajNom").textContent = nom; }
     if ($("ajCuenta")) $("ajCuenta").textContent = u.email || "Tu cuenta de Senda";
     if ($("ajAv")) $("ajAv").textContent = (nom.trim()[0] || "S").toUpperCase();
+    if (window.__pintarCuenta) window.__pintarCuenta();
     if (primera) { resolverUsuario(u); iniciarAvisos(); }
   } else {
     // Al cerrar sesión recargamos para limpiar los datos de la persona anterior.

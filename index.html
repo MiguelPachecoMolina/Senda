@@ -384,6 +384,11 @@ button.ajit{cursor:pointer}button.ajit:hover{background:color-mix(in srgb,var(--
 .ajced{padding:12px 14px;display:grid;gap:8px}.ajced .row{display:flex;gap:8px;flex-wrap:wrap}.ajced .row button{flex:1;min-height:44px}
 .ajced .quitar{color:var(--warnink)}
 .ajmas{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:52px;width:100%;border:0;background:none;color:var(--g);font:700 15px "Nunito Sans",sans-serif;cursor:pointer;text-align:left}
+button.ajcta{width:100%;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ajctx{flex:1;min-width:0}
+.apw{position:relative}.apw input{padding-right:64px}.apw span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px}
+.apprev{background:var(--soft);border-radius:14px;padding:14px 16px;font:700 22px Sora,sans-serif;overflow-wrap:anywhere}
+.sp-l{margin:-4px 0 10px}
 </style>
 <script>try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}</script>
 </head>
@@ -583,7 +588,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
 <div class="ov" id="ovAj"><div class="sheet aj" role="dialog" aria-modal="true" aria-labelledby="ajTit">
  <div class="ajp on" data-pag="main">
   <div class="ajnav"><h2 id="ajTit">Ajustes</h2><button type="button" class="ajb" id="ajCerrar" aria-label="Cerrar">×</button></div>
-  <div class="ajcta"><span class="ajav" id="ajAv" aria-hidden="true">S</span><div><b id="ajNom">Tu cuenta</b><small id="ajCuenta">Tu cuenta de Senda</small></div></div>
+  <button type="button" class="ajcta" data-ir="nombre" aria-label="Tu nombre en Senda"><span class="ajav" id="ajAv" aria-hidden="true">S</span><span class="ajctx"><b id="ajNom">Tu cuenta</b><small id="ajCuenta">Tu cuenta de Senda</small></span><span class="chev" aria-hidden="true">›</span></button>
   <p class="ajg">Apariencia</p>
   <div class="ajgr">
    <button type="button" class="ajit" data-ir="tema"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/></svg></span><span class="t">Tema</span><span class="v" id="ajTemaV"></span><span class="chev" aria-hidden="true">›</span></button>
@@ -597,6 +602,15 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   </div>
   <div class="ajgr"><button type="button" class="ajit salir" id="ajSalir">Cerrar sesión</button></div>
   <p class="firma">Developed by Mike Pacheco &amp; Claude</p>
+ </div>
+ <div class="ajp" data-pag="nombre"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Tu nombre</h2></div>
+  <form class="ajgr ajpad" id="fApodo"><label for="apIn" style="font-weight:700">¿Cómo quieres que te llamemos?</label>
+   <div class="apw"><input type="text" id="apIn" maxlength="14" autocomplete="nickname" placeholder="Ej. Mike"><span class="mute" id="apCnt" aria-live="polite">0 / 14</span></div>
+   <p class="mute" style="margin:0;font-size:14px">Lo vemos solo tú y la app. Si lo dejas vacío, Senda te saluda sin nombre.</p>
+   <p class="ajg" style="margin:8px 0 0">Así se verá en Inicio</p>
+   <div class="apprev" id="apPrev"></div>
+   <button class="btn">Guardar</button>
+  </form>
  </div>
  <div class="ajp" data-pag="tema"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Tema</h2></div>
   <div class="temas" id="ajTemas" role="radiogroup" aria-label="Tema"></div>
@@ -698,7 +712,7 @@ function suscribir(k){
     if(k==="metas")S.metas=v&&Array.isArray(v.items)?v:{items:[]};
     else if(k==="semanas"){S.semanas=v&&v.w?v:{w:{}};if(!s.metadata.fromCache)semListo=true}
     else if(k==="notas")S.notas=v&&Array.isArray(v.items)?v:{items:[]};
-    else if(k==="ajustes"){S.ajustes=v||{};armarCats();llenarSelects();renderAjCats()}
+    else if(k==="ajustes"){S.ajustes=v||{};armarCats();llenarSelects();renderAjCats();pintarCuenta()}
     else S.meses[k]=v&&v.dias?v:{dias:{}};
     if(!s.metadata.fromCache){clearTimeout(tCarga);setSync("Sincronizado en tu cuenta")}
     render();
@@ -749,10 +763,14 @@ const vacio=(kind,t,p,btn)=>`<div class="vacio">${vacioSVG(kind)}<b style="font:
 
 // ---- encabezado e ilustración ----
 const TITULOS={hoy:"Hoy",pendientes:"Pendientes",semana:"Plan semanal",historial:"Historial",metas:"Metas"};
+const apodo=()=>String((S.ajustes&&S.ajustes.apodo)||"").trim().slice(0,14);
+const saludo=a=>({manana:"Buenos días",tarde:"Buenas tardes",noche:"Buenas noches"})[franja()]+(a?", "+a:"");
+function pintarCuenta(){const el=$("ajNom");if(!el)return;const a=apodo(),def=el.dataset.def||"Tu cuenta",n=a||def;el.textContent=n;$("ajAv").textContent=(n.trim()[0]||"S").toUpperCase()}
+window.__pintarCuenta=pintarCuenta;
 function setHeader(){
   const h=hoy(),hr=new Date().getHours();
   $("fecha").textContent=largo(h).replace(/^./,c=>c.toUpperCase());
-  $("hola").textContent=vista==="inicio"?({manana:"Buenos días",tarde:"Buenas tardes",noche:"Buenas noches"})[franja()]:TITULOS[vista]||"";
+  $("hola").textContent=vista==="inicio"?saludo(apodo()):TITULOS[vista]||"";
 }
 function sierra(W,base,amp,k,ph,H){let d=`M0 ${H}`;for(let x=0;x<=W;x+=10)d+=` L${x} ${(base+amp*Math.sin(x/W*Math.PI*k+ph)).toFixed(1)}`;return d+` L${W} ${H} Z`}
 let pingHoy=false,pingHasta=0;
@@ -925,7 +943,8 @@ function renderInicio(){
   $("iObj").innerHTML=objs.length?objs.map(o=>{const p=progObj(o,l);return `<div class="obj"><div class="row" style="justify-content:space-between"><span style="flex:1;overflow-wrap:anywhere">${esc(o.t)}</span><span class="min">${p} / ${o.n}</span></div><div class="prog${p>=o.n?" full":""}"><div style="width:${Math.min(100,p/o.n*100)}%"></div></div></div>`}).join(""):`<p class="empty">Aún no planeas esta semana. <a href="#semana" class="link">Agregar objetivos</a></p>`;
   {const el=$("semPasada");if(parse(h).getDay()===1&&semPasadaHay(add(l,-7))){const pl=add(l,-7),ks2=[0,1,2,3,4,5,6].map(i=>add(pl,i));asegurarMes(pl);asegurarMes(ks2[6]);
     const mins=ks2.map(minDe),tot2=mins.reduce((x,y)=>x+y,0),mx=Math.max(...mins),bi=mins.indexOf(mx),ob=objSem(pl),NOM=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-    el.hidden=false;el.innerHTML=`<div class="head"><h2>Tu semana pasada</h2><a href="#historial" class="link">Historial</a></div><div class="sp"><div class="stat"><b>${esc(fmtMin(tot2))}</b><small>en total</small></div><div class="stat"><b>${mx?NOM[parse(ks2[bi]).getDay()]:"—"}</b><small>${mx?"mejor día, "+esc(fmtMin(mx)):"sin registros"}</small></div><div class="stat"><b>${ob.t?ob.c+" / "+ob.t:"—"}</b><small>${ob.t?"objetivos cumplidos":"sin objetivos"}</small></div></div>`}else el.hidden=true}
+    const ap=apodo(),bien=ob.t?ob.c>=ob.t/2:tot2>0,lin=bien?`Buen trabajo${ap?", "+esc(ap):""}. Así te fue:`:`Nueva semana${ap?", "+esc(ap):""}. Así te fue la pasada:`;
+    el.hidden=false;el.innerHTML=`<div class="head"><h2>Tu semana pasada</h2><a href="#historial" class="link">Historial</a></div><p class="mute sp-l">${lin}</p><div class="sp"><div class="stat"><b>${esc(fmtMin(tot2))}</b><small>en total</small></div><div class="stat"><b>${mx?NOM[parse(ks2[bi]).getDay()]:"—"}</b><small>${mx?"mejor día, "+esc(fmtMin(mx)):"sin registros"}</small></div><div class="stat"><b>${ob.t?ob.c+" / "+ob.t:"—"}</b><small>${ob.t?"objetivos cumplidos":"sin objetivos"}</small></div></div>`}else el.hidden=true}
   const ms=S.metas.items.filter(m=>(+m.prog||0)<100).slice(0,3);
   $("iMetas").innerHTML=ms.length?ms.map(m=>`<div class="obj"><div class="row" style="justify-content:space-between"><span style="flex:1;overflow-wrap:anywhere">${esc(m.t)}</span><span class="min">${+m.prog||0}%</span></div><div class="prog"><div style="width:${+m.prog||0}%"></div></div></div>`).join(""):`<p class="empty">Sin metas activas. <a href="#metas" class="link">Agregar una</a></p>`;
 }
@@ -1067,7 +1086,10 @@ function crearCat(nom){const n=String(nom||"").trim().replace(/\s+/g," ").slice(
     id="c"+uid().slice(0,8);cs.push({id,n,col})});
   return id}
 document.addEventListener("submit",e=>{const f=e.target.closest&&e.target.closest("[data-catform]");if(!f)return;e.preventDefault();const id=f.dataset.catform,n=$("catNom").value.trim().replace(/\s+/g," ").slice(0,24);if(!n){$("catNom").focus();return}catEd="";editarCats(cs=>{const c=cs.find(x=>x.id===id);if(c)c.n=n});toast("Categoría actualizada",null)});
-function ajIr(p){document.querySelectorAll("#ovAj .ajp").forEach(x=>x.classList.toggle("on",x.dataset.pag===p));$("ovAj").querySelector(".sheet").scrollTop=0;setTimeout(()=>{const f=document.querySelector(`#ovAj .ajp.on ${p==="main"?".ajit":".ajb"}`);if(f)f.focus()},30)}
+function apPrev(){const v=$("apIn").value.trim();$("apCnt").textContent=$("apIn").value.length+" / 14";$("apPrev").textContent=saludo(v)}
+$("apIn").addEventListener("input",apPrev);
+$("fApodo").onsubmit=e=>{e.preventDefault();const v=$("apIn").value.trim().replace(/\s+/g," ").slice(0,14);if(v)S.ajustes.apodo=v;else delete S.ajustes.apodo;marcar("ajustes");render();pintarCuenta();ajIr("main");toast(v?"Listo, "+v:"Nombre quitado",null)};
+function ajIr(p){if(p==="nombre"){$("apIn").value=apodo();apPrev()}document.querySelectorAll("#ovAj .ajp").forEach(x=>x.classList.toggle("on",x.dataset.pag===p));$("ovAj").querySelector(".sheet").scrollTop=0;setTimeout(()=>{const f=document.querySelector(`#ovAj .ajp.on ${p==="main"?".ajit":".ajb"}`);if(f)f.focus()},30)}
 // nueva categoría rápida desde Hoy, Plan y Metas
 let ncDestino=null;
 function abrirNC(dest){ncDestino=dest;$("ncNom").value="";$("ovNC").classList.add("on");setTimeout(()=>$("ncNom").focus(),30)}
@@ -1079,7 +1101,7 @@ $("fNC").onsubmit=e=>{e.preventDefault();const d=ncDestino,id=crearCat($("ncNom"
   cerrarNC();toast("Categoría agregada",null)};
 document.addEventListener("change",e=>{const el=e.target;if(!el||!["pCat","oCat","mCat"].includes(el.id))return;
   if(el.value==="__nueva"){el.value=el.dataset.prev||"";abrirNC(el.id)}else el.dataset.prev=el.value});
-$("ajBtn").onclick=()=>{catEd="";aplicarAp();renderAjCats();$("ovAj").classList.add("on");ajIr("main")};
+$("ajBtn").onclick=()=>{catEd="";aplicarAp();renderAjCats();pintarCuenta();$("ovAj").classList.add("on");ajIr("main")};
 const cerrarAj=()=>{$("ovAj").classList.remove("on");$("ajBtn").focus()};
 $("ajCerrar").onclick=cerrarAj;
 $("ovAj").addEventListener("click",e=>{if(e.target.id==="ovAj")cerrarAj();const t=e.target.closest("[data-tema-set]");if(t){ap.tema=t.dataset.temaSet;aplicarAp()}const m=e.target.closest("[data-modo-set]");if(m){ap.modo=m.dataset.modoSet;aplicarAp()}
