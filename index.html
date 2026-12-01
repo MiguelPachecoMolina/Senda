@@ -341,6 +341,11 @@ html.sin-sesion #login{display:grid;min-height:100vh;min-height:100dvh;place-ite
 section.view.entra{animation:s-entra .15s ease-out}
 }
 @media (prefers-reduced-motion:reduce){#intro,.confw{display:none!important}}
+.avp{display:grid;gap:6px}
+.avr{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.avr input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--g);flex:none}
+.avr small{display:block;color:var(--mute);font-size:14px}
+.avh{align-items:center;justify-content:space-between;font-weight:600}.avh select{width:auto;min-height:40px}
 </style>
 <script>try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}</script>
 </head>
@@ -552,6 +557,16 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <div class="lab" style="margin-top:8px">Cuenta</div>
   <p class="mute" id="ajCuenta" style="margin:0"></p>
   <button type="button" class="ghost" id="ajSalir">Cerrar sesión</button>
+  <div class="lab" style="margin-top:8px">Avisos</div>
+  <p class="mute" id="avEstado" style="margin:0">Revisando…</p>
+  <button type="button" class="btn" id="avActivar" hidden>Activar avisos</button>
+  <div id="avPrefs" class="avp" hidden>
+    <label class="avr"><input type="checkbox" id="avManana"><span><b>Resumen de la mañana</b><small>Tus pendientes y entregas cercanas. Si no hay nada, no llega.</small></span></label>
+    <label class="avr avh"><span>Hora del resumen</span><select id="avHora"><option value="5">5:00 AM</option><option value="6">6:00 AM</option><option value="7">7:00 AM</option><option value="8">8:00 AM</option><option value="9">9:00 AM</option><option value="10">10:00 AM</option><option value="11">11:00 AM</option></select></label>
+    <label class="avr"><input type="checkbox" id="avDomingo"><span><b>Domingo, 6 PM</b><small>Planea tu semana, solo si aún no tiene objetivos.</small></span></label>
+    <label class="avr"><input type="checkbox" id="avRacha"><span><b>Cuida tu racha, 8 PM</b><small>Si llevas 3 días o más y hoy no registraste nada.</small></span></label>
+    <button type="button" class="ghost" id="avProbar">Ver un aviso de prueba</button>
+  </div>
   <div class="lab" style="margin-top:8px">Traer datos de la versión anterior</div>
   <p class="mute" style="margin:0">En la versión anterior de Senda, ve a Ajustes → «Exportar mis datos». Luego elige aquí ese archivo.</p>
   <label class="ghost" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Elegir respaldo (.json)<input type="file" id="impFile" accept=".json,application/json" hidden></label>
@@ -714,6 +729,7 @@ function render(){
   if(semListo)heredar(lunes(hoy()));
   {const pa=planAviso();for(const id of ["planAvisoI","planAvisoS"]){const el=$(id);if(el){el.hidden=!pa;el.innerHTML=pa}}if(semSel>lunes(hoy())&&$("planAvisoS"))$("planAvisoS").hidden=true}
   renderHoy();renderSemana();renderMetas();renderNotas();renderInicio();dibujar();drawScene();
+  if(window.SENDA_WEB&&navigator.setAppBadge){const n=dia(h).p.filter(p=>!p.done).length;(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 }
 function renderHoy(){
   const d=dia(sel),h=hoy();
@@ -1103,6 +1119,8 @@ document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.pm)
 
 function ruta(){const v=["inicio","hoy","pendientes","semana","historial","metas"].includes(location.hash.slice(1))?location.hash.slice(1):"inicio";document.querySelectorAll("section.view").forEach(s=>{const on=s.id==="v-"+v;if(on&&vista!==v){s.classList.remove("entra");void s.offsetWidth;s.classList.add("entra")}s.classList.toggle("on",on)});document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo(0,0);vista=v;$("hwrap").classList.toggle("wide",v==="inicio");$("mwrap").classList.toggle("wide",v==="inicio");setHeader();dibujar();drawScene()}
 window.addEventListener("hashchange",ruta);ruta();
+// atajos del ícono (manifest): ?ir=registrar o ?ir=pendiente
+{const ir=new URLSearchParams(location.search).get("ir");if(ir){history.replaceState(null,"",location.pathname+location.hash);const el=$(ir==="registrar"?"aTx":ir==="pendiente"?"pTx":"");if(el)setTimeout(()=>{el.scrollIntoView({block:"center"});el.focus()},350)}}
 
 // carga local primero, luego la cuenta
 try{const g=window.SENDA_WEB?null:JSON.parse(localStorage.getItem("ritmo-v1")||"null");if(g&&g.metas){Object.assign(S,g);S.notas=S.notas||{items:[]};S.ajustes=S.ajustes||{};armarCats();llenarSelects();ls=true}}catch(e){}

@@ -1,8 +1,8 @@
 // Service worker de Senda: guarda los archivos de la app para que abra sin internet.
 // Los datos no pasan por aquí: Firestore los guarda en su propia caché (IndexedDB).
-const VERSION = "senda-v3";
+const VERSION = "senda-v4";
 const ARCHIVOS = ["./", "index.html", "js/plataforma.js", "manifest.webmanifest",
-  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
+  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/badge-96.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
@@ -21,4 +21,26 @@ self.addEventListener("fetch", (e) => {
       .then((r) => { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copia)); return r; })
       .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html")))
   );
+});
+
+// Avisos: llegan desde la función programada (Firebase Cloud Messaging) como datos.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (x) {}
+  const tareas = [self.registration.showNotification(d.title || "Senda", {
+    body: d.body || "", icon: "icons/icon-192.png", badge: "icons/badge-96.png",
+    tag: d.tag || "senda", data: { url: d.url || "./" }
+  })];
+  if (d.badge && self.navigator.setAppBadge) tareas.push(self.navigator.setAppBadge(+d.badge).catch(() => {}));
+  e.waitUntil(Promise.all(tareas));
+});
+// Al tocar el aviso: abre Senda (o la trae al frente) en la sección indicada.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data && e.notification.data.url || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    const c = cs.find((x) => x.url.startsWith(self.registration.scope));
+    if (c) return c.navigate(url).then((v) => (v || c).focus()).catch(() => c.focus());
+    return self.clients.openWindow(url);
+  }));
 });

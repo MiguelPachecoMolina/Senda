@@ -26,3 +26,10 @@ npx serve .     # o cualquier servidor estático
 Se publica con GitHub Pages desde la raíz del repositorio.
 
 Hecho por Mike Pacheco y Claude.
+
+## Avisos (fase 4)
+
+- La app guarda en `data/users/{uid}/avisos` las preferencias y los tokens de cada dispositivo.
+- `functions/` tiene la función `avisos`, que corre cada hora y manda como máximo: el resumen de la mañana (si hay algo), el recordatorio del domingo a las 6 PM y, si la persona lo activa, el de la racha a las 8 PM.
+- `.github/workflows/funciones.yml` la publica en Firebase al cambiar `functions/`. Necesita el secreto `FIREBASE_SERVICE_ACCOUNT`.
+- `src/config.js` necesita `vapidKey` (Cloud Messaging → Certificados push web) y luego `npm run build`.

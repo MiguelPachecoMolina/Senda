@@ -7,10 +7,11 @@ import {
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
 } from "firebase/auth";
 import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot, deleteField
 } from "firebase/firestore";
+import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messaging";
 import { getStorage, ref as sref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { firebaseConfig } from "./config.js";
+import { firebaseConfig, vapidKey } from "./config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -154,7 +155,7 @@ onAuthStateChanged(auth, (u) => {
     document.documentElement.classList.remove("sin-sesion");
     const c = $("ajCuenta");
     if (c) c.textContent = "Conectado como " + (u.email || u.displayName || "tu cuenta");
-    if (primera) resolverUsuario(u);
+    if (primera) { resolverUsuario(u); iniciarAvisos(); }
   } else {
     // Al cerrar sesión recargamos para limpiar los datos de la persona anterior.
     if (usuario) { location.reload(); return; }
@@ -162,6 +163,97 @@ onAuthStateChanged(auth, (u) => {
     setTimeout(() => $("lgMail") && $("lgMail").focus(), 50);
   }
 });
+
+// ---- avisos (notificaciones) ----
+// Las preferencias son de la cuenta (data/users/{uid}/avisos); cada dispositivo
+// que activa avisos agrega su token en "tokens". Una función programada los manda.
+const PREF0 = { manana: true, hora: 8, domingo: true, racha: false };
+let prefs = {}, miToken = localStorage.getItem("senda-fcm") || "";
+const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const refAvisos = () => doc(fs, "data/users/" + usuario.uid + "/avisos");
+const zona = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } };
+const pv = (k) => (prefs[k] === undefined ? PREF0[k] : prefs[k]);
+
+async function soporta() {
+  if (!vapidKey) return "pronto";
+  if (iOS && !instalada) return "ios";
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) return "no";
+  try { return (await isSupported()) ? "si" : "no"; } catch (e) { return "no"; }
+}
+const activoAqui = () => Notification.permission === "granted" && miToken && prefs.tokens && prefs.tokens[miToken];
+
+function pintarAvisos(sop) {
+  const est = $("avEstado"), btn = $("avActivar"), box = $("avPrefs");
+  if (!est) return;
+  const msg = {
+    pronto: "Los avisos estarán disponibles muy pronto.",
+    ios: "En iPhone, primero instala Senda: en Safari toca Compartir → «Agregar a inicio», y ábrela desde el ícono.",
+    no: "Este navegador no permite avisos."
+  };
+  if (sop !== "si") { est.textContent = msg[sop]; btn.hidden = true; box.hidden = true; return; }
+  const on = activoAqui();
+  if (Notification.permission === "denied") est.textContent = "Bloqueaste los avisos para Senda. Actívalos en los ajustes del navegador o del celular.";
+  else est.textContent = on ? "Activados en este dispositivo." : "Máximo un aviso al día, solo cuando haya algo que valga la pena.";
+  btn.hidden = Notification.permission === "denied";
+  btn.textContent = on ? "Desactivar en este dispositivo" : "Activar avisos";
+  btn.className = on ? "ghost" : "btn";
+  box.hidden = !on;
+  $("avManana").checked = pv("manana"); $("avHora").value = String(pv("hora"));
+  $("avDomingo").checked = pv("domingo"); $("avRacha").checked = pv("racha");
+}
+
+async function iniciarAvisos() {
+  const sop = await soporta();
+  pintarAvisos(sop);
+  if (sop !== "si") return;
+  const messaging = getMessaging(app);
+  const guardar = (datos) => setDoc(refAvisos(), datos, { merge: true });
+  onSnapshot(refAvisos(), (s) => { prefs = s.data() || {}; pintarAvisos(sop); }, () => {});
+
+  async function pedirToken() {
+    const reg = await navigator.serviceWorker.ready;
+    const t = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg });
+    if (t && t !== miToken) {
+      const viejo = miToken;
+      miToken = t; localStorage.setItem("senda-fcm", t);
+      const d = { tz: zona(), tokens: { [t]: Date.now() } };
+      if (viejo) d.tokens[viejo] = deleteField();
+      await guardar(d);
+    }
+    return t;
+  }
+  // Si ya diste permiso, refrescamos el token por si cambió.
+  if (Notification.permission === "granted" && miToken) pedirToken().catch(() => {});
+
+  $("avActivar").onclick = async () => {
+    const btn = $("avActivar"); btn.disabled = true;
+    try {
+      if (activoAqui()) {
+        const t = miToken; miToken = ""; localStorage.removeItem("senda-fcm");
+        try { await deleteToken(messaging); } catch (e) {}
+        await guardar({ tokens: { [t]: deleteField() } });
+      } else {
+        const p = await Notification.requestPermission();
+        if (p === "granted") {
+          const t = await pedirToken();
+          const d = { tz: zona(), tokens: { [t]: Date.now() } };
+          for (const k of Object.keys(PREF0)) if (prefs[k] === undefined) d[k] = PREF0[k];
+          await guardar(d);
+        }
+      }
+    } catch (e) { $("avEstado").textContent = "No se pudieron activar los avisos. Intenta de nuevo."; }
+    btn.disabled = false; pintarAvisos(sop);
+  };
+  $("avManana").onchange = (e) => guardar({ manana: e.target.checked });
+  $("avHora").onchange = (e) => guardar({ hora: +e.target.value, tz: zona() });
+  $("avDomingo").onchange = (e) => guardar({ domingo: e.target.checked });
+  $("avRacha").onchange = (e) => guardar({ racha: e.target.checked });
+  $("avProbar").onclick = async () => {
+    const reg = await navigator.serviceWorker.ready;
+    reg.showNotification("Así se verán tus avisos", { body: "Hoy tienes 2 pendientes. Mañana entregas «Deber de cálculo».", icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "prueba" });
+  };
+}
 
 // ---- app instalable: service worker ----
 if ("serviceWorker" in navigator) {
