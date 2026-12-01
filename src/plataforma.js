@@ -153,8 +153,10 @@ onAuthStateChanged(auth, (u) => {
     const primera = !usuario;
     usuario = u;
     document.documentElement.classList.remove("sin-sesion");
-    const c = $("ajCuenta");
-    if (c) c.textContent = "Conectado como " + (u.email || u.displayName || "tu cuenta");
+    const nom = u.displayName || (u.email ? u.email.split("@")[0] : "Tu cuenta");
+    if ($("ajNom")) $("ajNom").textContent = nom;
+    if ($("ajCuenta")) $("ajCuenta").textContent = u.email || "Tu cuenta de Senda";
+    if ($("ajAv")) $("ajAv").textContent = (nom.trim()[0] || "S").toUpperCase();
     if (primera) { resolverUsuario(u); iniciarAvisos(); }
   } else {
     // Al cerrar sesión recargamos para limpiar los datos de la persona anterior.
@@ -191,8 +193,10 @@ function pintarAvisos(sop) {
     ios: "En iPhone, primero instala Senda: en Safari toca Compartir → «Agregar a inicio», y ábrela desde el ícono.",
     no: "Este navegador no permite avisos."
   };
-  if (sop !== "si") { est.textContent = msg[sop]; btn.hidden = true; box.hidden = true; return; }
+  const res = $("avResumen");
+  if (sop !== "si") { est.textContent = msg[sop]; btn.hidden = true; box.hidden = true; if (res) res.textContent = sop === "ios" ? "Instala la app" : "No disponible"; return; }
   const on = activoAqui();
+  if (res) res.textContent = on ? "Activados" : "Apagados";
   if (Notification.permission === "denied") est.textContent = "Bloqueaste los avisos para Senda. Actívalos en los ajustes del navegador o del celular.";
   else est.textContent = on ? "Activados en este dispositivo." : "Máximo un aviso al día, solo cuando haya algo que valga la pena.";
   btn.hidden = Notification.permission === "denied";
