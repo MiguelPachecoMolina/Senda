@@ -9,6 +9,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot
 } from "firebase/firestore";
+import { getStorage, ref as sref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { firebaseConfig } from "./config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -19,6 +20,7 @@ const fs = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
 });
 
+const storage = getStorage(app);
 const $ = (id) => document.getElementById(id);
 let usuario = null;
 let resolverUsuario;
@@ -47,11 +49,40 @@ const dbApi = Object.freeze({
 });
 const userApi = Object.freeze({ id: async () => (usuario ? usuario.uid : null) });
 
+// ---- servicio "assets": fotos en Firebase Storage, en usuarios/{uid}/fotos/{id} ----
+// La interfaz guarda solo el id en la nota; la dirección para mostrarla se pide aparte.
+const urls = new Map();
+const rutaFoto = (id) => sref(storage, "usuarios/" + usuario.uid + "/fotos/" + id);
+const assetsApi = Object.freeze({
+  async upload(blob, opciones) {
+    const tipo = (opciones && opciones.type) || blob.type || "image/jpeg";
+    const ext = tipo === "image/png" ? "png" : tipo === "image/webp" ? "webp" : "jpg";
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + "." + ext;
+    try { await uploadBytes(rutaFoto(id), blob, { contentType: tipo }); }
+    catch (e) {
+      const code = e && e.code === "storage/quota-exceeded" ? "quota_or_state"
+        : e && e.code === "storage/unauthorized" ? "not_granted" : "upstream_error";
+      throw { code, message: e && e.message };
+    }
+    const url = await getDownloadURL(rutaFoto(id));
+    urls.set(id, url);
+    return { id, url, sizeBytes: blob.size, contentType: tipo };
+  },
+  async url(id) {
+    if (urls.has(id)) return urls.get(id);
+    const p = getDownloadURL(rutaFoto(id));
+    urls.set(id, p);
+    try { const u = await p; urls.set(id, u); return u; }
+    catch (e) { urls.delete(id); throw e; }
+  }
+});
+
 async function use(nombre) {
   await usuarioListo;
   if (nombre === "db") return dbApi;
   if (nombre === "user") return userApi;
-  return null; // "assets" (fotos) llega en la fase 3
+  if (nombre === "assets") return assetsApi;
+  return null;
 }
 if (window.__sendaR) window.__sendaR({ use });
 
