@@ -15,6 +15,8 @@ const plural = (n, s, p) => n + " " + (n === 1 ? s : p);
 const corto = (t) => (t.length > 40 ? t.slice(0, 39) + "…" : t);
 
 async function armarAvisos(av, ahora, leer) {
+  const aj = (await leer("ajustes")) || {};
+  const apodo = String(aj.apodo || "").trim().slice(0, 14);
   let tz = av.tz || "America/Mexico_City";
   try { local(ahora, tz); } catch (e) { tz = "America/Mexico_City"; }
   const { k, hora, dow } = local(ahora, tz);
@@ -37,7 +39,7 @@ async function armarAvisos(av, ahora, leer) {
     if (manE.length) partes.push(manE.length === 1 ? `Mañana entregas «${nombre(manE[0])}».` : `Mañana tienes ${manE.length} entregas.`);
     if (venc.length) partes.push(plural(venc.length, "entrega vencida", "entregas vencidas") + ".");
     if (partes.length) {
-      mensajes.push({ title: "Buenos días", body: partes.join(" "), url: venc.length || hoyE.length ? "./#pendientes" : "./#hoy", tag: "manana", badge: String(pend) });
+      mensajes.push({ title: apodo ? `Buenos días, ${apodo}` : "Buenos días", body: partes.join(" "), url: venc.length || hoyE.length ? "./#pendientes" : "./#hoy", tag: "manana", badge: String(pend) });
       marcas["ult.manana"] = k;
     }
   }
@@ -47,7 +49,7 @@ async function armarAvisos(av, ahora, leer) {
     const sem = (await leer("semanas")) || {};
     const lunes = sumar(k, 1);
     if (!sem.w || sem.w[lunes] === undefined) {
-      mensajes.push({ title: "Planea tu semana", body: "Ponte 2 o 3 objetivos para arrancar el lunes con claridad.", url: "./#semana", tag: "domingo", badge: "" });
+      mensajes.push({ title: apodo ? `${apodo}, planea tu semana` : "Planea tu semana", body: "Ponte 2 o 3 objetivos para arrancar el lunes con claridad.", url: "./#semana", tag: "domingo", badge: "" });
       marcas["ult.domingo"] = k;
     }
   }
@@ -59,7 +61,7 @@ async function armarAvisos(av, ahora, leer) {
       let n = 0, kk = sumar(k, -1);
       while (n < 60 && (await tiene(kk))) { n++; kk = sumar(kk, -1); }
       if (n >= 3) {
-        mensajes.push({ title: `Cuida tu racha de ${n} días`, body: "Registra cualquier actividad hoy para no perderla.", url: "./#hoy", tag: "racha", badge: "" });
+        mensajes.push({ title: `Cuida tu racha de ${n} días${apodo ? ", " + apodo : ""}`, body: "Registra cualquier actividad hoy para no perderla.", url: "./#hoy", tag: "racha", badge: "" });
         marcas["ult.racha"] = k;
       }
     }
