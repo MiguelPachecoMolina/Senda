@@ -282,7 +282,7 @@ body{padding-left:240px;padding-bottom:40px}
 
 /* inicio de sesión */
 #login,#splash{display:none}
-html.auth-pendiente body>*:not(#splash),html.sin-sesion body>*:not(#login){display:none!important}
+html.auth-pendiente body>*:not(#splash):not(#intro),html.sin-sesion body>*:not(#login):not(#intro){display:none!important}
 html.auth-pendiente #splash{display:grid;position:fixed;inset:0;place-items:center;background:var(--bg)}
 html.sin-sesion #login{display:grid;min-height:100vh;min-height:100dvh;place-items:center;padding:24px 16px;background:var(--bg)}
 .lg{width:100%;max-width:380px;display:grid;gap:12px}
@@ -302,10 +302,76 @@ html.sin-sesion #login{display:grid;min-height:100vh;min-height:100dvh;place-ite
 .pop{animation:pop .35s ease}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 @media(max-width:520px){.grid2{grid-template-columns:1fr}.bar{grid-template-columns:6em minmax(0,1fr) max-content}}
+
+/* ---- animaciones y cielo según la hora ---- */
+#intro{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;color:var(--ink)}
+#intro svg{position:absolute;left:0;bottom:0;width:100%;display:block}
+#intro .nm{position:absolute;left:0;right:0;top:24%;text-align:center}
+#intro .nm b{display:block;font:italic 600 clamp(58px,15vw,92px)/1 "Cormorant Garamond",Georgia,serif}
+#intro .nm small{display:block;font:600 15px "Nunito Sans",sans-serif;margin-top:8px;opacity:.85}
+#intro{animation:s-salir 1.1s ease forwards}
+#intro .sol{animation:s-sube .7s cubic-bezier(.2,.8,.3,1) both}
+#intro .h1{animation:s-loma .55s .05s ease-out both}#intro .h2{animation:s-loma .55s .12s ease-out both}#intro .h3{animation:s-loma .55s .19s ease-out both}
+#intro .cam{stroke-dasharray:100;animation:s-trazo .6s .25s ease-out both}
+#intro .nm{animation:s-nombre .5s .3s ease-out both}
+@keyframes s-salir{0%,75%{opacity:1}100%{opacity:0}}
+@keyframes s-sube{from{transform:translateY(60px)}to{transform:none}}
+@keyframes s-loma{from{transform:translateY(40px)}to{transform:none}}
+@keyframes s-trazo{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes s-nombre{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes s-rebote{0%{transform:scale(1)}35%{transform:scale(.8)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes s-late{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}}
+@keyframes s-ping{0%{transform:scale(.15);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes s-caer{from{transform:translateY(-30px) rotate(0);opacity:1}to{transform:translateY(105vh) rotate(540deg);opacity:0}}
+@keyframes s-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.scene.noche{background:#1b2140}
+.scene.noche .stx{color:#f1ecff}
+.scene.noche svg text{fill:#f1ecff;stroke:#1b2140}
+.scene .pingc{opacity:0}
+.late{display:inline-block}
+.confw{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confw i{position:absolute;top:0;width:8px;height:6px;border-radius:2px;animation:s-caer 1.6s cubic-bezier(.2,.6,.4,1) forwards}
+.sp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sp .stat b{font-size:clamp(20px,5vw,26px)}
+.sp .stat small{display:block;color:var(--mute);font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+.wrapchk.rebota .chk{animation:s-rebote .35s ease}
+.late{animation:s-late .45s ease}
+.scene .pingc.on{transform-box:fill-box;transform-origin:center;animation:s-ping .7s ease-out forwards}
+section.view.entra{animation:s-entra .15s ease-out}
+}
+@media (prefers-reduced-motion:reduce){#intro,.confw{display:none!important}}
 </style>
 <script>try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}</script>
 </head>
 <body>
+<script>
+// Cielo según la hora: lo usan la animación de entrada y la escena de Inicio.
+function franja(){const h=new Date().getHours();return h>=5&&h<12?"manana":h>=12&&h<19?"tarde":"noche"}
+function cielo(f){f=f||franja();if(f==="noche")return {f,s1:"#1b2140",s2:"#2d3561",h:["#2a3358","#323d66","#3c4a75"],ink:"#f1ecff"};
+  const h=["color-mix(in srgb,var(--g) 15%,var(--soft))","color-mix(in srgb,var(--g) 28%,var(--soft))","color-mix(in srgb,var(--g) 45%,var(--soft))"];
+  return f==="manana"?{f,s1:"color-mix(in srgb,var(--acc) 22%,var(--soft))",s2:"var(--soft)",h,ink:"var(--ink)"}:{f,s1:"var(--soft)",s2:"var(--soft)",h,ink:"var(--ink)"}}
+function sierraC(W,b,a,k,ph,H){let d=`M0 ${H}`;for(let x=0;x<=W;x+=10)d+=` L${x} ${(b+a*Math.sin(x/W*Math.PI*k+ph)).toFixed(1)}`;return d+` L${W} ${H}Z`}
+function astroSVG(W,H,c){
+  if(c.f==="noche"){let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+    return Array.from({length:Math.round(22*W/340)},()=>`<circle cx="${(r()*W).toFixed(0)}" cy="${(r()*H*.5).toFixed(0)}" r="${(r()*1.4+.5).toFixed(1)}" fill="#fff" opacity="${(.4+r()*.6).toFixed(2)}"/>`).join("")+
+    `<defs><mask id="${c.m=c.m||"luna"+Math.random().toString(36).slice(2,7)}"><circle cx="${W*.84}" cy="${H*.24}" r="${H*.11}" fill="#fff"/><circle cx="${W*.84+H*.05}" cy="${H*.21}" r="${H*.1}" fill="#000"/></mask></defs><g class="sol"><circle cx="${W*.84}" cy="${H*.24}" r="${H*.11}" fill="#f6efd9" mask="url(#${c.m})"/></g>`}
+  const baja=c.f==="manana",cx=baja?W*.78:W*.86,cy=baja?H*.42:H*.24;
+  return `<g class="sol"><circle cx="${cx}" cy="${cy}" r="${H*.2}" style="fill:var(--acc);opacity:.15"/><circle cx="${cx}" cy="${cy}" r="${H*.12}" style="fill:var(--acc);opacity:.88"/></g>`}
+function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6,1.2,H)}" style="fill:${c.h[0]}"/><path class="h2" d="${sierraC(W,H*.7,H*.06,2,.2,H)}" style="fill:${c.h[1]}"/><path class="h3" d="${sierraC(W,H*.8,H*.06,2.2,.6,H)}" style="fill:${c.h[2]}"/>`}
+// Animación de entrada: solo la primera vez que abres la app cada día.
+(function(){try{
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+  if(localStorage.getItem("senda-intro")===k)return;localStorage.setItem("senda-intro",k);
+  const c=cielo(),W=Math.max(320,innerWidth),H=Math.round(Math.min(innerHeight*.55,W*.9));
+  const yF=x=>H*.8+H*.06*Math.sin(x/W*Math.PI*2.2+.6),pts=[0,1,2,3,4,5,6].map(i=>{const x=W*(.1+.8*i/6);return (x).toFixed(1)+" "+(yF(x)-8).toFixed(1)});
+  const el=document.createElement("div");el.id="intro";el.setAttribute("aria-hidden","true");
+  el.style.background=`linear-gradient(${c.s1},${c.s2} 70%)`;el.style.color=c.ink;
+  el.innerHTML=`<div class="nm"><b>Senda</b><small>Un día a la vez</small></div><svg viewBox="0 0 ${W} ${H}" style="height:${H}px">${astroSVG(W,H,c)}${lomasSVG(W,H,c)}<path class="cam" pathLength="100" d="M${pts.join(" L")}" style="fill:none;stroke:${c.f==="noche"?"#f6efd9":"var(--card)"};stroke-width:3;stroke-linecap:round;opacity:${c.f==="noche"?.7:1}"/></svg>`;
+  document.body.prepend(el);setTimeout(()=>el.remove(),1150);
+}catch(e){}})();
+</script>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#3a7410"/><g transform="translate(3.5 3) scale(.75)"><path d="M14 26V13" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 15c0-6-4-9-10-9 0 6 4 9 10 9zM14 12c0-5 3-8 9-8 0 5-3 8-9 8z" fill="#fff"/><circle cx="14" cy="26" r="1.5" fill="#ffd166"/></g></svg></div>
 <div id="login" role="main" aria-labelledby="lgTit">
   <div class="lg">
@@ -334,6 +400,7 @@ html.sin-sesion #login{display:grid;min-height:100vh;min-height:100dvh;place-ite
 <main class="wrap" id="mwrap">
   <section class="view" id="v-inicio">
     <div class="scene" id="scene"><div class="stx"><small>Tu racha</small><b><span id="racha">0</span> <span id="rachaTxt">días</span></b><p id="nudge"></p></div><svg id="sceneSvg" role="img" aria-label="Tu semana"></svg></div>
+    <div class="card" id="semPasada" hidden></div>
     <div class="tiles" id="iTiles"></div>
     <div class="card" id="planAvisoI" hidden></div>
     <div class="igrid">
@@ -614,9 +681,10 @@ const TITULOS={hoy:"Hoy",pendientes:"Pendientes",semana:"Plan semanal",historial
 function setHeader(){
   const h=hoy(),hr=new Date().getHours();
   $("fecha").textContent=largo(h).replace(/^./,c=>c.toUpperCase());
-  $("hola").textContent=vista==="inicio"?(hr<12?"Buenos días":hr<19?"Buenas tardes":"Buenas noches"):TITULOS[vista]||"";
+  $("hola").textContent=vista==="inicio"?({manana:"Buenos días",tarde:"Buenas tardes",noche:"Buenas noches"})[franja()]:TITULOS[vista]||"";
 }
 function sierra(W,base,amp,k,ph,H){let d=`M0 ${H}`;for(let x=0;x<=W;x+=10)d+=` L${x} ${(base+amp*Math.sin(x/W*Math.PI*k+ph)).toFixed(1)}`;return d+` L${W} ${H} Z`}
+let pingHoy=false,pingHasta=0;
 function drawScene(){
   const s=$("sceneSvg");if(!s||vista!=="inicio")return;const W=Math.round(s.clientWidth);if(!W)return;
   const H=W<560?Math.round(W*.7):230;s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.style.height=H+"px";
@@ -624,14 +692,12 @@ function drawScene(){
   const yF=x=>H*.8+H*.06*Math.sin(x/W*Math.PI*2.2+.6);
   const x0=W<560?.1:.06,x1=W<560?.9:.94;
   const pts=ks.map((k,i)=>{const x=W*(x0+(x1-x0)*i/6);return [x,yF(x)-8]});
-  const hechos=ks.filter(tieneAct).length;
+  const hechos=ks.filter(tieneAct).length,c=cielo(),noche=c.f==="noche";drawScene.f=c.f;$("scene").classList.toggle("noche",noche);
   s.setAttribute("aria-label",`Tu semana: ${hechos} de 7 días con actividad`);
-  s.innerHTML=`<circle cx="${W*.86}" cy="${H*.24}" r="${H*.2}" style="fill:var(--acc);opacity:.15"/><circle cx="${W*.86}" cy="${H*.24}" r="${H*.12}" style="fill:var(--acc);opacity:.85"/>
-<path d="${sierra(W,H*.58,H*.06,1.6,1.2,H)}" style="fill:color-mix(in srgb,var(--g) 15%,var(--soft))"/>
-<path d="${sierra(W,H*.7,H*.06,2,.2,H)}" style="fill:color-mix(in srgb,var(--g) 28%,var(--soft))"/>
-<path d="${sierra(W,H*.8,H*.06,2.2,.6,H)}" style="fill:color-mix(in srgb,var(--g) 45%,var(--soft))"/>
-<path d="M${pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L")}" style="fill:none;stroke:var(--card);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round"/>
-${pts.map((p,i)=>{const on=tieneAct(ks[i]),t=ks[i]===h;return `<circle cx="${p[0]}" cy="${p[1]}" r="${t?13:10}" style="fill:${on?"var(--card)":"color-mix(in srgb,var(--card) 45%,transparent)"};stroke:${t?"var(--acc)":"none"};stroke-width:3"/>${on?`<circle cx="${p[0]}" cy="${p[1]}" r="${t?6:4.5}" style="fill:var(--g)"/>`:""}<text x="${p[0]}" y="${p[1]+(t?30:27)}" text-anchor="middle">${DIAS[parse(ks[i]).getDay()].slice(0,1)}</text>`}).join("")}`;
+  s.innerHTML=`<defs><linearGradient id="cieloG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${c.s1}"/><stop offset="1" style="stop-color:${c.s2}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#cieloG)"/>${astroSVG(W,H,c)}${lomasSVG(W,H,c)}
+<path d="M${pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L")}" style="fill:none;stroke:${noche?"#f6efd9":"var(--card)"};stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;opacity:${noche?.7:1}"/>
+${pts.map((p,i)=>{const on=tieneAct(ks[i]),t=ks[i]===h;return `<circle cx="${p[0]}" cy="${p[1]}" r="${t?13:10}" style="fill:${on?"var(--card)":"color-mix(in srgb,var(--card) 45%,transparent)"};stroke:${t?"var(--acc)":"none"};stroke-width:3"/>${on?`<circle cx="${p[0]}" cy="${p[1]}" r="${t?6:4.5}" style="fill:var(--g)"/>`:""}${t?`<circle class="pingc${pingHoy||Date.now()<pingHasta?" on":""}" cx="${p[0]}" cy="${p[1]}" r="24" style="fill:none;stroke:var(--acc);stroke-width:3"/>`:""}<text x="${p[0]}" y="${p[1]+(t?30:27)}" text-anchor="middle">${DIAS[parse(ks[i]).getDay()].slice(0,1)}</text>`}).join("")}`;
+  if(pingHoy){pingHoy=false;pingHasta=Date.now()+700;const r=$("racha");r.classList.remove("late");void r.offsetWidth;r.classList.add("late")}
 }
 const roScene=new ResizeObserver(()=>drawScene());roScene.observe($("scene"));
 
@@ -773,6 +839,7 @@ function planAviso(){
   const n=(S.semanas.w[lunes(h)]||[]).length;
   return `<div class="pa"><div><b>Planea tu próxima semana</b><span class="mute">${n?`Si no la planeas, el lunes se repiten tus ${n} objetivo${n>1?"s":""} de esta semana.`:"Ponte 2 o 3 objetivos para arrancar el lunes con claridad."}</span></div><button class="btn" data-plannext="1">Planear</button></div>`;
 }
+function semPasadaHay(pl){return [0,1,2,3,4,5,6].some(i=>minDe(add(pl,i))>0)||(S.semanas.w[pl]||[]).length>0}
 function renderInicio(){
   const h=hoy(),l=lunes(h),pend=S.notas.items.filter(n=>!n.done&&n.ent).sort((a,b)=>a.ent.localeCompare(b.ent));
   const sem=pend.filter(n=>n.ent<=add(l,6)),venc0=pend.filter(n=>venc(n)<0).length;
@@ -784,6 +851,9 @@ function renderInicio(){
   const objs=S.semanas.w[l]||[];
   $("iStats").innerHTML=[[fmtMin(tot),"esta semana"],[act+" / 7","días activos"]].map(x=>`<div class="stat"><b>${x[0]}</b>${x[1]}</div>`).join("");
   $("iObj").innerHTML=objs.length?objs.map(o=>{const p=progObj(o,l);return `<div class="obj"><div class="row" style="justify-content:space-between"><span style="flex:1;overflow-wrap:anywhere">${esc(o.t)}</span><span class="min">${p} / ${o.n}</span></div><div class="prog${p>=o.n?" full":""}"><div style="width:${Math.min(100,p/o.n*100)}%"></div></div></div>`}).join(""):`<p class="empty">Aún no planeas esta semana. <a href="#semana" class="link">Agregar objetivos</a></p>`;
+  {const el=$("semPasada");if(parse(h).getDay()===1&&semPasadaHay(add(l,-7))){const pl=add(l,-7),ks2=[0,1,2,3,4,5,6].map(i=>add(pl,i));asegurarMes(pl);asegurarMes(ks2[6]);
+    const mins=ks2.map(minDe),tot2=mins.reduce((x,y)=>x+y,0),mx=Math.max(...mins),bi=mins.indexOf(mx),ob=objSem(pl),NOM=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+    el.hidden=false;el.innerHTML=`<div class="head"><h2>Tu semana pasada</h2><a href="#historial" class="link">Historial</a></div><div class="sp"><div class="stat"><b>${esc(fmtMin(tot2))}</b><small>en total</small></div><div class="stat"><b>${mx?NOM[parse(ks2[bi]).getDay()]:"—"}</b><small>${mx?"mejor día, "+esc(fmtMin(mx)):"sin registros"}</small></div><div class="stat"><b>${ob.t?ob.c+" / "+ob.t:"—"}</b><small>${ob.t?"objetivos cumplidos":"sin objetivos"}</small></div></div>`}else el.hidden=true}
   const ms=S.metas.items.filter(m=>(+m.prog||0)<100).slice(0,3);
   $("iMetas").innerHTML=ms.length?ms.map(m=>`<div class="obj"><div class="row" style="justify-content:space-between"><span style="flex:1;overflow-wrap:anywhere">${esc(m.t)}</span><span class="min">${+m.prog||0}%</span></div><div class="prog"><div style="width:${+m.prog||0}%"></div></div></div>`).join(""):`<p class="empty">Sin metas activas. <a href="#metas" class="link">Agregar una</a></p>`;
 }
@@ -974,6 +1044,12 @@ $("impSi").onclick=async()=>{
 
 // ---- deshacer ----
 let undoFn=null,tT;
+function vibrar(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}}
+function festejarChk(q){const b=document.querySelector(q);if(b){b.classList.remove("rebota");void b.offsetWidth;b.classList.add("rebota")}vibrar()}
+function diaCerrado(){toast("¡Día cerrado! Buen trabajo",null);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=document.createElement("div"),cols=["var(--g)","var(--acc)","var(--ink)","var(--soft)"];c.className="confw";c.setAttribute("aria-hidden","true");
+  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%4]};animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join("");
+  document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}
 function toast(t,fn){undoFn=fn;$("toastTx").textContent=t;$("undo").hidden=!fn;$("toast").classList.add("on");clearTimeout(tT);tT=setTimeout(()=>$("toast").classList.remove("on"),5000)}
 $("undo").onclick=()=>{if(undoFn)undoFn();undoFn=null;$("toast").classList.remove("on")};
 
@@ -986,7 +1062,7 @@ function llenarSelects(){
 llenarSelects();
 
 $("fPend").onsubmit=e=>{e.preventDefault();const t=$("pTx").value.trim();if(!t)return;dia(sel,true).p.push({id:uid(),t,c:$("pCat").value,done:false});$("pTx").value="";marcar(mesDe(sel));render();$("pTx").focus()};
-$("fAct").onsubmit=e=>{e.preventDefault();const t=$("aTx").value.trim(),min=Math.max(0,Math.min(900,parseInt($("aMin").value)||0));const n=new Date();dia(sel,true).a.push({id:uid(),c:aCat,t,min,h:sel===hoy()?pad(n.getHours())+":"+pad(n.getMinutes()):""});$("aTx").value="";$("aMin").value="";marcar(mesDe(sel));render();$("racha").classList.remove("pop");void $("racha").offsetWidth;$("racha").classList.add("pop")};
+$("fAct").onsubmit=e=>{e.preventDefault();const t=$("aTx").value.trim(),min=Math.max(0,Math.min(900,parseInt($("aMin").value)||0));const n=new Date();dia(sel,true).a.push({id:uid(),c:aCat,t,min,h:sel===hoy()?pad(n.getHours())+":"+pad(n.getMinutes()):""});$("aTx").value="";$("aMin").value="";marcar(mesDe(sel));render();if(sel===hoy()){pingHoy=true;vibrar();drawScene()}};
 $("fObj").onsubmit=e=>{e.preventDefault();const t=$("oTx").value.trim();if(!t)return;(S.semanas.w[semSel]=S.semanas.w[semSel]||[]).push({id:uid(),t,c:$("oCat").value,n:Math.max(1,Math.min(7,parseInt($("oN").value)||1)),m:0});$("oTx").value="";marcar("semanas");render()};
 $("fMeta").onsubmit=e=>{e.preventDefault();const t=$("mTx").value.trim();if(!t)return;S.metas.items.push({id:uid(),t,why:$("mWhy").value.trim(),c:$("mCat").value,f:$("mFecha").value||"",prog:0});$("mTx").value="";$("mWhy").value="";$("mFecha").value="";marcar("metas");render()};
 $("traer").onclick=()=>{const d=dia(sel,true);dia(add(sel,-1)).p.filter(p=>!p.done&&!d.p.some(q=>q.from===p.id)).forEach(p=>d.p.push({id:uid(),t:p.t,c:p.c,done:false,from:p.id}));marcar(mesDe(sel));render()};
@@ -1006,8 +1082,8 @@ document.addEventListener("click",e=>{
   if(ds.fq!==undefined){fotos.splice(+ds.fq,1);renderFotos();return}
   if(ds.ver){const v=$("vImg");v.src=PIX;fotoURL(ds.ver).then(u=>{v.src=u}).catch(()=>{});$("viewer").classList.add("on");return}
   if(ds.ned){abrir(S.notas.items.find(x=>x.id===ds.ned));return}
-  if(ds.ntog){const n=S.notas.items.find(x=>x.id===ds.ntog);if(n){n.done=!n.done;n.hecha=n.done?hoy():"";marcar("notas");render()}return}
-  if(ds.tog){const p=dia(sel).p.find(x=>x.id===ds.tog);if(p){p.done=!p.done;marcar(mesDe(sel));render()}return}
+  if(ds.ntog){const n=S.notas.items.find(x=>x.id===ds.ntog);if(n){n.done=!n.done;n.hecha=n.done?hoy():"";marcar("notas");render();if(n.done)festejarChk(`[data-ntog="${n.id}"]`)}return}
+  if(ds.tog){const p=dia(sel).p.find(x=>x.id===ds.tog);if(p){p.done=!p.done;marcar(mesDe(sel));render();if(p.done){festejarChk(`[data-tog="${p.id}"]`);if(dia(sel).p.every(x=>x.done))diaCerrado()}}return}
   const quitar=(arr,id,doc,lab)=>{const i=arr.findIndex(x=>x.id===id);if(i<0)return;const[x]=arr.splice(i,1);marcar(doc);render();toast(lab+" borrado",()=>{arr.splice(i,0,x);marcar(doc);render()})};
   if(ds.delp)return quitar(dia(sel).p,ds.delp,mesDe(sel),"Pendiente");
   if(ds.dela)return quitar(dia(sel).a,ds.dela,mesDe(sel),"Registro");
@@ -1025,13 +1101,13 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.pm;if(!id)return;const m=S.metas.items.find(x=>x.id===id);if(m){const antes=+m.prog||0;m.prog=+e.target.value;if(m.prog>=100&&antes<100)celebrar=m.id;else if(m.prog<100&&celebrar===m.id)celebrar=null;e.target.nextElementSibling.textContent=m.prog+"%";marcar("metas")}});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.pm)renderMetas()});
 
-function ruta(){const v=["inicio","hoy","pendientes","semana","historial","metas"].includes(location.hash.slice(1))?location.hash.slice(1):"inicio";document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo(0,0);vista=v;$("hwrap").classList.toggle("wide",v==="inicio");$("mwrap").classList.toggle("wide",v==="inicio");setHeader();dibujar();drawScene()}
+function ruta(){const v=["inicio","hoy","pendientes","semana","historial","metas"].includes(location.hash.slice(1))?location.hash.slice(1):"inicio";document.querySelectorAll("section.view").forEach(s=>{const on=s.id==="v-"+v;if(on&&vista!==v){s.classList.remove("entra");void s.offsetWidth;s.classList.add("entra")}s.classList.toggle("on",on)});document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo(0,0);vista=v;$("hwrap").classList.toggle("wide",v==="inicio");$("mwrap").classList.toggle("wide",v==="inicio");setHeader();dibujar();drawScene()}
 window.addEventListener("hashchange",ruta);ruta();
 
 // carga local primero, luego la cuenta
 try{const g=window.SENDA_WEB?null:JSON.parse(localStorage.getItem("ritmo-v1")||"null");if(g&&g.metas){Object.assign(S,g);S.notas=S.notas||{items:[]};S.ajustes=S.ajustes||{};armarCats();llenarSelects();ls=true}}catch(e){}
 render();
-setInterval(()=>{const h=hoy();if(h!==render.ult){if(sel===render.ult)sel=h;render.ult=h;render()}},60000);render.ult=hoy();
+setInterval(()=>{if(vista==="inicio"&&drawScene.f&&drawScene.f!==franja()){setHeader();drawScene()}const h=hoy();if(h!==render.ult){if(sel===render.ult)sel=h;render.ult=h;render()}},60000);render.ult=hoy();
 
 (async()=>{
   try{
