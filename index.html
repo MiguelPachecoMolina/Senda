@@ -346,6 +346,44 @@ section.view.entra{animation:s-entra .15s ease-out}
 .avr input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--g);flex:none}
 .avr small{display:block;color:var(--mute);font-size:14px}
 .avh{align-items:center;justify-content:space-between;font-weight:600}.avh select{width:auto;min-height:40px}
+/* ---- Ajustes ---- */
+#ovAj .sheet{background:var(--bg);gap:0;align-content:start}
+#ovNC{z-index:12}
+.ajp{display:none}.ajp.on{display:block}
+.ajnav{display:flex;align-items:center;gap:8px;margin:0 0 14px}.ajnav h2{flex:1;font-size:20px;margin:0}
+.ajb{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:22px;line-height:1;flex:none;padding:0}
+.ajcta{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:14px;margin-bottom:18px}
+.ajcta b{display:block;overflow-wrap:anywhere}.ajcta small{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.ajav{width:44px;height:44px;border-radius:50%;background:var(--g);color:var(--on);display:grid;place-items:center;font:700 18px Sora,sans-serif;flex:none}
+.ajg{font:700 12px "Nunito Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 4px 6px}
+.ajgr{background:var(--card);border-radius:18px;margin-bottom:18px;overflow:hidden}
+.ajpad{padding:14px;display:grid;gap:10px}
+.ajit{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:52px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+.ajit+.ajit{border-top:1px solid var(--line)}
+button.ajit{cursor:pointer}button.ajit:hover{background:color-mix(in srgb,var(--soft) 40%,transparent)}
+.ajit.col{display:block;padding:12px 14px}.ajrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ajit .t{flex:1;font-weight:600}.ajit .v{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:8px}
+.ajic{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--g);display:grid;place-items:center;flex:none}
+.ajic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chev{color:var(--edge);font-size:20px;line-height:1}
+.ajit.salir{justify-content:center;color:var(--warnink);font-weight:700}
+.ajpt{display:inline-flex}.ajpt i{width:13px;height:13px;border-radius:50%;margin-left:-3px;border:2px solid var(--card)}
+.ajseg{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px}
+.ajseg button{flex:1;border:0;background:none;min-height:38px;border-radius:9px;font:700 14px "Nunito Sans",sans-serif;color:var(--mute)}
+.ajseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.ajnota{color:var(--mute);font-size:14px;margin:-8px 4px 14px}
+#ovAj .firma{margin:4px 0 0}
+#ovAj .temas{margin-bottom:18px}
+#ovAj .tema{min-height:0;gap:6px;box-shadow:inset 0 0 0 1px var(--line)}
+#ovAj .tema.on{box-shadow:0 0 0 3px var(--g)}
+.tprev{display:block;height:46px;border-radius:10px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--acc) 22%,var(--soft)),var(--soft))}
+.tprev svg{display:block;width:100%;height:100%}
+.ajcat{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:52px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ajcat+.ajcat,.ajcat+.ajced,.ajced+.ajcat,.ajgr>.ajmas{border-top:1px solid var(--line)}
+.ajcat .d{width:12px;height:12px;border-radius:50%;flex:none}.ajcat .t{flex:1;font-weight:600}
+.ajced{padding:12px 14px;display:grid;gap:8px}.ajced .row{display:flex;gap:8px;flex-wrap:wrap}.ajced .row button{flex:1;min-height:44px}
+.ajced .quitar{color:var(--warnink)}
+.ajmas{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:52px;width:100%;border:0;background:none;color:var(--g);font:700 15px "Nunito Sans",sans-serif;cursor:pointer;text-align:left}
 </style>
 <script>try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}</script>
 </head>
@@ -542,22 +580,35 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <p id="cfTx" style="margin:0"></p>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button type="button" class="ghost" id="cfNo">Cancelar</button><button type="button" class="btn" id="cfSi">Sí, borrar</button></div>
 </div></div>
-<div class="ov" id="ovAj"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ajTit">
-  <div class="head" style="margin:0"><h2 id="ajTit">Ajustes</h2><button type="button" class="icon" id="ajCerrar" aria-label="Cerrar">×</button></div>
-  <div class="lab">Tema</div>
+<div class="ov" id="ovAj"><div class="sheet aj" role="dialog" aria-modal="true" aria-labelledby="ajTit">
+ <div class="ajp on" data-pag="main">
+  <div class="ajnav"><h2 id="ajTit">Ajustes</h2><button type="button" class="ajb" id="ajCerrar" aria-label="Cerrar">×</button></div>
+  <div class="ajcta"><span class="ajav" id="ajAv" aria-hidden="true">S</span><div><b id="ajNom">Tu cuenta</b><small id="ajCuenta">Tu cuenta de Senda</small></div></div>
+  <p class="ajg">Apariencia</p>
+  <div class="ajgr">
+   <button type="button" class="ajit" data-ir="tema"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/></svg></span><span class="t">Tema</span><span class="v" id="ajTemaV"></span><span class="chev" aria-hidden="true">›</span></button>
+   <div class="ajit col"><div class="ajrow"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="t" id="ajModoL">Modo</span></div><div class="ajseg" id="ajModo" role="radiogroup" aria-labelledby="ajModoL"><button type="button" role="radio" data-modo-set="auto">Auto</button><button type="button" role="radio" data-modo-set="claro">Claro</button><button type="button" role="radio" data-modo-set="oscuro">Oscuro</button></div></div>
+  </div>
+  <p class="ajg">Tus datos</p>
+  <div class="ajgr">
+   <button type="button" class="ajit" data-ir="cats"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span><span class="t">Categorías</span><span class="v" id="ajCatsV"></span><span class="chev" aria-hidden="true">›</span></button>
+   <button type="button" class="ajit" data-ir="avisos"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></span><span class="t">Avisos</span><span class="v" id="avResumen"></span><span class="chev" aria-hidden="true">›</span></button>
+   <button type="button" class="ajit" data-ir="imp"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></span><span class="t">Importar respaldo</span><span class="chev" aria-hidden="true">›</span></button>
+  </div>
+  <div class="ajgr"><button type="button" class="ajit salir" id="ajSalir">Cerrar sesión</button></div>
+  <p class="firma">Developed by Mike Pacheco &amp; Claude</p>
+ </div>
+ <div class="ajp" data-pag="tema"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Tema</h2></div>
   <div class="temas" id="ajTemas" role="radiogroup" aria-label="Tema"></div>
-  <div class="lab">Modo</div>
-  <div class="seg full" id="ajModo" role="radiogroup" aria-label="Modo"><button type="button" data-modo-set="auto">Automático</button><button type="button" data-modo-set="claro">Claro</button><button type="button" data-modo-set="oscuro">Oscuro</button></div>
-  <p class="mute" style="margin:0">Automático sigue el modo de tu celular o computadora. Tu elección se guarda en este dispositivo.</p>
-  <div class="lab" style="margin-top:8px">Categorías</div>
-  <div class="catlist" id="ajCats"></div>
-  <form id="fCat" class="row" style="flex-wrap:nowrap"><input type="text" id="cNom" maxlength="24" placeholder="Nueva categoría, ej. Música" aria-label="Nueva categoría"><button class="btn" style="flex:none">Agregar</button></form>
+  <p class="ajnota">Tu tema se guarda en este dispositivo.</p>
+ </div>
+ <div class="ajp" data-pag="cats"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Categorías</h2></div>
+  <div class="ajgr" id="ajCats"></div>
+  <p class="ajnota">Toca una para cambiarle el nombre o quitarla. Tu historial con ella se conserva: solo deja de aparecer para registrar.</p>
   <div class="archiv" id="ajArch"></div>
-  <p class="mute" style="margin:0">Al quitar una categoría tu historial con ella se conserva: solo deja de aparecer para registrar. Las categorías se guardan en tu cuenta.</p>
-  <div class="lab" style="margin-top:8px">Cuenta</div>
-  <p class="mute" id="ajCuenta" style="margin:0"></p>
-  <button type="button" class="ghost" id="ajSalir">Cerrar sesión</button>
-  <div class="lab" style="margin-top:8px">Avisos</div>
+ </div>
+ <div class="ajp" data-pag="avisos"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Avisos</h2></div>
+  <div class="ajgr ajpad">
   <p class="mute" id="avEstado" style="margin:0">Revisando…</p>
   <button type="button" class="btn" id="avActivar" hidden>Activar avisos</button>
   <div id="avPrefs" class="avp" hidden>
@@ -567,11 +618,16 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
     <label class="avr"><input type="checkbox" id="avRacha"><span><b>Cuida tu racha, 8 PM</b><small>Si llevas 3 días o más y hoy no registraste nada.</small></span></label>
     <button type="button" class="ghost" id="avProbar">Ver un aviso de prueba</button>
   </div>
-  <div class="lab" style="margin-top:8px">Traer datos de la versión anterior</div>
+  </div>
+ </div>
+ <div class="ajp" data-pag="imp"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Importar respaldo</h2></div>
+  <div class="ajgr ajpad">
   <p class="mute" style="margin:0">En la versión anterior de Senda, ve a Ajustes → «Exportar mis datos». Luego elige aquí ese archivo.</p>
   <label class="ghost" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Elegir respaldo (.json)<input type="file" id="impFile" accept=".json,application/json" hidden></label>
   <div id="impBox" hidden><p id="impTx" style="margin:0"></p><button type="button" class="btn" id="impSi" style="width:100%;margin-top:8px">Importar y reemplazar</button></div>
   <p class="mute" id="impEstado" role="status" style="margin:0"></p>
+  </div>
+ </div>
 </div></div>
 <div class="viewer" id="viewer"><img id="vImg" alt="Foto de la nota"><button id="vCerrar" aria-label="Cerrar">×</button></div>
 <div class="toast" id="toast" role="status"><span id="toastTx"></span><button id="undo">Deshacer</button></div>
@@ -987,13 +1043,17 @@ function aplicarAp(){
   if(ap.tema&&ap.tema!=="lima")r.dataset.tema=ap.tema;else delete r.dataset.tema;
   if(ap.modo==="claro"||ap.modo==="oscuro")r.dataset.modo=ap.modo;else delete r.dataset.modo;
   try{localStorage.setItem("ritmo-apariencia",JSON.stringify(ap))}catch(e){}
-  $("ajTemas").innerHTML=TEMAS_AP.map(([id,n])=>`<button type="button" class="tema${ap.tema===id?" on":""}" data-tema="${id}" data-tema-set="${id}" role="radio" aria-checked="${ap.tema===id}"><b>${n}<span>${ap.tema===id?"✓":""}</span></b><span class="sws"><i style="background:var(--g)"></i><i style="background:var(--acc)"></i><i style="background:var(--card)"></i></span></button>`).join("");
+  const tAct=ap.tema||"lima";
+  $("ajTemas").innerHTML=TEMAS_AP.map(([id,n])=>`<button type="button" class="tema${tAct===id?" on":""}" data-tema="${id}" data-tema-set="${id}" role="radio" aria-checked="${tAct===id}"><b>${n}<span>${tAct===id?"✓":""}</span></b><span class="sws"><i style="background:var(--g)"></i><i style="background:var(--acc)"></i></span><span class="tprev" aria-hidden="true"><svg viewBox="0 0 100 46" preserveAspectRatio="none"><circle cx="80" cy="15" r="7" style="fill:var(--acc);opacity:.85"/><path d="M0 46V30Q30 20 60 28T100 26V46Z" style="fill:color-mix(in srgb,var(--g) 35%,var(--soft))"/></svg></span></button>`).join("");
+  {const tn=TEMAS_AP.find(t=>t[0]===tAct);$("ajTemaV").innerHTML=`<span class="ajpt" data-tema="${tAct}"><i style="background:var(--g)"></i><i style="background:var(--acc)"></i></span>${tn?tn[1]:""}`}
   document.querySelectorAll("#ajModo button").forEach(b=>{const on=b.dataset.modoSet===(ap.modo||"auto");b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
   dibujar();
 }
+let catEd="";
 function renderAjCats(){
   if(!$("ajCats"))return;
-  $("ajCats").innerHTML=CATS.map(c=>`<div class="catrow"><span class="dot" style="background:${c[2]}"></span><span class="n">${esc(c[1])}</span><button type="button" class="icon" data-catdel="${esc(c[0])}" aria-label="Quitar ${esc(c[1])}" ${CATS.length<2?"disabled":""}>×</button></div>`).join("");
+  $("ajCats").innerHTML=CATS.map(c=>c[0]===catEd?`<form class="ajced" data-catform="${esc(c[0])}"><label class="lab" for="catNom">Nombre</label><input type="text" id="catNom" maxlength="24" value="${esc(c[1])}"><div class="row"><button class="btn">Guardar</button><button type="button" class="ghost quitar" data-catdel="${esc(c[0])}" ${CATS.length<2?"disabled":""}>Quitar</button><button type="button" class="ghost" data-catedit="">Cancelar</button></div></form>`:`<button type="button" class="ajcat" data-catedit="${esc(c[0])}"><span class="d" style="background:${c[2]}"></span><span class="t">${esc(c[1])}</span><span class="chev" aria-hidden="true">›</span></button>`).join("")+`<button type="button" class="ajmas" data-nuevacat="aj"><span style="font-size:22px;line-height:1">+</span>Nueva categoría</button>`;
+  $("ajCatsV").textContent=CATS.length;
   const off=ORDEN.filter(id=>CAT[id]&&CAT[id].off);
   $("ajArch").innerHTML=off.length?`<span class="mute">Quitadas:</span>`+off.map(id=>`<button type="button" class="chip" data-catres="${esc(id)}" aria-label="Restaurar ${esc(CAT[id].n)}">↺ ${esc(CAT[id].n)}</button>`).join(""):"";
 }
@@ -1006,7 +1066,8 @@ function crearCat(nom){const n=String(nom||"").trim().replace(/\s+/g," ").slice(
     const usados=new Set(cs.map(c=>c.col)),col=PALETA_EXTRA.find(x=>!usados.has(x))||PALETA_EXTRA[cs.length%PALETA_EXTRA.length];
     id="c"+uid().slice(0,8);cs.push({id,n,col})});
   return id}
-$("fCat").onsubmit=e=>{e.preventDefault();if(!crearCat($("cNom").value))return;$("cNom").value="";$("cNom").focus()};
+document.addEventListener("submit",e=>{const f=e.target.closest&&e.target.closest("[data-catform]");if(!f)return;e.preventDefault();const id=f.dataset.catform,n=$("catNom").value.trim().replace(/\s+/g," ").slice(0,24);if(!n){$("catNom").focus();return}catEd="";editarCats(cs=>{const c=cs.find(x=>x.id===id);if(c)c.n=n});toast("Categoría actualizada",null)});
+function ajIr(p){document.querySelectorAll("#ovAj .ajp").forEach(x=>x.classList.toggle("on",x.dataset.pag===p));$("ovAj").querySelector(".sheet").scrollTop=0;setTimeout(()=>{const f=document.querySelector(`#ovAj .ajp.on ${p==="main"?".ajit":".ajb"}`);if(f)f.focus()},30)}
 // nueva categoría rápida desde Hoy, Plan y Metas
 let ncDestino=null;
 function abrirNC(dest){ncDestino=dest;$("ncNom").value="";$("ovNC").classList.add("on");setTimeout(()=>$("ncNom").focus(),30)}
@@ -1018,13 +1079,15 @@ $("fNC").onsubmit=e=>{e.preventDefault();const d=ncDestino,id=crearCat($("ncNom"
   cerrarNC();toast("Categoría agregada",null)};
 document.addEventListener("change",e=>{const el=e.target;if(!el||!["pCat","oCat","mCat"].includes(el.id))return;
   if(el.value==="__nueva"){el.value=el.dataset.prev||"";abrirNC(el.id)}else el.dataset.prev=el.value});
-$("ajBtn").onclick=()=>{aplicarAp();renderAjCats();$("ovAj").classList.add("on");setTimeout(()=>{const b=document.querySelector("#ajTemas .tema.on");if(b)b.focus()},50)};
+$("ajBtn").onclick=()=>{catEd="";aplicarAp();renderAjCats();$("ovAj").classList.add("on");ajIr("main")};
 const cerrarAj=()=>{$("ovAj").classList.remove("on");$("ajBtn").focus()};
 $("ajCerrar").onclick=cerrarAj;
 $("ovAj").addEventListener("click",e=>{if(e.target.id==="ovAj")cerrarAj();const t=e.target.closest("[data-tema-set]");if(t){ap.tema=t.dataset.temaSet;aplicarAp()}const m=e.target.closest("[data-modo-set]");if(m){ap.modo=m.dataset.modoSet;aplicarAp()}
-  const cd=e.target.closest("[data-catdel]");if(cd&&CATS.length>1){const id=cd.dataset.catdel;editarCats(cs=>{const c=cs.find(x=>x.id===id);if(c)c.off=true})}
+  const ir=e.target.closest("[data-ir]");if(ir){ajIr(ir.dataset.ir);return}
+  const ce=e.target.closest("[data-catedit]");if(ce){catEd=ce.dataset.catedit;renderAjCats();if(catEd)setTimeout(()=>{const i=$("catNom");if(i){i.focus();i.select()}},20);return}
+  const cd=e.target.closest("[data-catdel]");if(cd&&CATS.length>1){const id=cd.dataset.catdel;catEd="";editarCats(cs=>{const c=cs.find(x=>x.id===id);if(c)c.off=true})}
   const cr=e.target.closest("[data-catres]");if(cr){const id=cr.dataset.catres;editarCats(cs=>{const c=cs.find(x=>x.id===id);if(c)c.off=false})}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ovAj").classList.contains("on"))cerrarAj()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ovAj").classList.contains("on")&&!$("ovNC").classList.contains("on")){const p=document.querySelector("#ovAj .ajp.on");if(p&&p.dataset.pag!=="main")ajIr("main");else cerrarAj()}});
 
 // ---- importar respaldo de la versión anterior ----
 let impDatos=null;
