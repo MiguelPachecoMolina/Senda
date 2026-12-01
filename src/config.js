@@ -11,4 +11,4 @@ export const firebaseConfig = {
 
 // Clave pública para notificaciones web (Firebase → Configuración → Cloud Messaging →
 // Certificados push web). Es pública, como la de arriba. Vacía = avisos desactivados.
-export const vapidKey = "";
+export const vapidKey = "BLuu8m7a-L28Epn9ZUSYPrLFFm6IpqG9_RZMTwfAXcNdzBVd2I4TSM_VDHiSNDTd7pB88g9JM0bL1LZfafmENDc";
