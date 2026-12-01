@@ -485,6 +485,11 @@ html.sin-sesion #login{display:grid;min-height:100vh;min-height:100dvh;place-ite
   <div class="lab" style="margin-top:8px">Cuenta</div>
   <p class="mute" id="ajCuenta" style="margin:0"></p>
   <button type="button" class="ghost" id="ajSalir">Cerrar sesión</button>
+  <div class="lab" style="margin-top:8px">Traer datos de la versión anterior</div>
+  <p class="mute" style="margin:0">En la versión anterior de Senda, ve a Ajustes → «Exportar mis datos». Luego elige aquí ese archivo.</p>
+  <label class="ghost" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Elegir respaldo (.json)<input type="file" id="impFile" accept=".json,application/json" hidden></label>
+  <div id="impBox" hidden><p id="impTx" style="margin:0"></p><button type="button" class="btn" id="impSi" style="width:100%;margin-top:8px">Importar y reemplazar</button></div>
+  <p class="mute" id="impEstado" role="status" style="margin:0"></p>
 </div></div>
 <div class="viewer" id="viewer"><img id="vImg" alt="Foto de la nota"><button id="vCerrar" aria-label="Cerrar">×</button></div>
 <div class="toast" id="toast" role="status"><span id="toastTx"></span><button id="undo">Deshacer</button></div>
@@ -519,6 +524,11 @@ const fmtMin=m=>m>=60?Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":""):m+" min";
 
 // ---- estado ----
 const S={metas:{items:[]},semanas:{w:{}},meses:{},notas:{items:[]},ajustes:{}};let assets=null;
+// Fotos: la imagen se pinta con un pixel vacío y luego se pide su dirección a Storage.
+const PIX="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const fotoURL=id=>assets&&assets.url?assets.url(id):Promise.reject(new Error("sin fotos"));
+function resolverFotos(raiz){(raiz||document).querySelectorAll("img[data-foto]:not([data-pedida])").forEach(img=>{img.dataset.pedida="1";fotoURL(img.dataset.foto).then(u=>{img.src=u}).catch(()=>{img.alt="Foto no disponible"})})}
+const obsFotos=new MutationObserver(()=>resolverFotos());obsFotos.observe(document.body,{childList:true,subtree:true});
 let sel=hoy(),semSel=lunes(hoy()),aCat="gym",db=null,base=null,ls=false;
 const loaded=new Set(),dirty=new Set(),writing=new Set();
 const mesDe=k=>"mes-"+k.slice(0,7);
@@ -696,7 +706,7 @@ function grupo(n){if(!n.ent)return "Sin fecha";const d=venc(n),l=lunes(hoy());if
 const GRUPOS=["Vencidos","Esta semana","La próxima semana","Más adelante","Sin fecha"];
 let abiertas=new Set();
 function notaHTML(n){const d=venc(n);const badge=n.ent?dtH(n.ent,!n.done&&d!==null&&d<=1?"warn":""):`<span class="dt no"><span>Sin<br>fecha</span></span>`;return `<div class="nota${n.done?" done":""}"><div class="nrow"><div class="nleft">${badge}<button class="wrapchk" data-ntog="${n.id}" aria-label="Marcar hecha"><span class="chk">${n.done?"✓":""}</span></button></div><div class="nmain"><div class="row" style="gap:6px"><span class="pill">${esc(n.tema||"Sin tema")}</span>${d!==null?`<span class="pill${d<=1?" warn":""}">${vtxt(d)}</span>`:""}</div>${n.sub?`<h3 style="overflow-wrap:anywhere">${esc(n.sub)}</h3>`:""}${(()=>{const fs=n.f||[],tx=n.t||"",largo=tx.length>160||tx.split("\n").length>3,muchas=fs.length>2,ab=abiertas.has(n.id),corto=!ab&&(largo||muchas),vis=corto?fs.slice(0,2):fs;
-  return (tx?`<div class="cuerpo${corto&&largo?" clamp":""}">${esc(tx)}</div>`:"")+(fs.length?`<div class="thumbs">${vis.map((id,i)=>`<button class="th" data-ver="${esc(id)}" aria-label="Ver foto ${i+1}"><img src="/_blob/${esc(id)}" alt="" loading="lazy">${corto&&muchas&&i===1?`<span class="mas">+${fs.length-2}</span>`:""}</button>`).join("")}</div>`:"")+((largo||muchas)?`<button class="vermas" data-nexp="${n.id}" aria-expanded="${ab}">${ab?"Ver menos":"Ver todo"}${!ab&&fs.length?` · ${fs.length} foto${fs.length>1?"s":""}`:""}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ab?"M2 8l4-4 4 4":"M2 4l4 4 4-4"}"/></svg></button>`:"")})()}<div class="fechas">${n.reg?"Te la dejaron el "+fCorta(n.reg):""}${n.ent?" · Entrega "+fCorta(n.ent):""}${n.done&&n.hecha?" · Hecha el "+fCorta(n.hecha):""}</div></div><div class="nact"><button class="icon" data-ned="${n.id}" aria-label="Editar">✎</button><button class="icon" data-ndel="${n.id}" aria-label="Borrar">×</button></div></div></div>`}
+  return (tx?`<div class="cuerpo${corto&&largo?" clamp":""}">${esc(tx)}</div>`:"")+(fs.length?`<div class="thumbs">${vis.map((id,i)=>`<button class="th" data-ver="${esc(id)}" aria-label="Ver foto ${i+1}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-foto="${esc(id)}" alt="" loading="lazy">${corto&&muchas&&i===1?`<span class="mas">+${fs.length-2}</span>`:""}</button>`).join("")}</div>`:"")+((largo||muchas)?`<button class="vermas" data-nexp="${n.id}" aria-expanded="${ab}">${ab?"Ver menos":"Ver todo"}${!ab&&fs.length?` · ${fs.length} foto${fs.length>1?"s":""}`:""}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ab?"M2 8l4-4 4 4":"M2 4l4 4 4-4"}"/></svg></button>`:"")})()}<div class="fechas">${n.reg?"Te la dejaron el "+fCorta(n.reg):""}${n.ent?" · Entrega "+fCorta(n.ent):""}${n.done&&n.hecha?" · Hecha el "+fCorta(n.hecha):""}</div></div><div class="nact"><button class="icon" data-ned="${n.id}" aria-label="Editar">✎</button><button class="icon" data-ndel="${n.id}" aria-label="Borrar">×</button></div></div></div>`}
 function renderNotas(){
   const it=S.notas.items,q=$("nBus").value.trim().toLowerCase();
   $("nFil").innerHTML=["Todas",...temas(),"Hechas"].map(t=>`<button class="chip${t===nFil?" on":""}" data-nf="${esc(t)}">${esc(t)}</button>`).join("");
@@ -711,7 +721,7 @@ function renderNotas(){
 $("nBus").oninput=renderNotas;
 function renderTemas(){const ts=temas();$("nTemas").innerHTML=[...ts,"+ Otro"].map(t=>`<button type="button" class="chip${t===nTema||(t==="+ Otro"&&!ts.includes(nTema))?" on":""}" data-nt="${esc(t)}">${esc(t)}</button>`).join("");$("nTemaOtro").hidden=ts.includes(nTema)}
 function renderFotos(){
-  $("nFotos").innerHTML=fotos.map((id,i)=>`<div class="th"><img src="/_blob/${esc(id)}" alt="Foto ${i+1}"><button type="button" class="x" data-fq="${i}" aria-label="Quitar foto">×</button></div>`).join("")+(subiendo?`<div class="addph">Subiendo…</div>`:"")+(assets?`<label class="addph">+ Foto<input type="file" id="nFile" accept="image/*" multiple></label>`:"");
+  $("nFotos").innerHTML=fotos.map((id,i)=>`<div class="th"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-foto="${esc(id)}" alt="Foto ${i+1}"><button type="button" class="x" data-fq="${i}" aria-label="Quitar foto">×</button></div>`).join("")+(subiendo?`<div class="addph">Subiendo…</div>`:"")+(assets?`<label class="addph">+ Foto<input type="file" id="nFile" accept="image/*" multiple></label>`:"");
   $("nEstado").textContent=assets?"":db?"Las fotos llegan en la próxima versión.":"Para guardar fotos, abre la app con tu sesión iniciada.";
 }
 function abrir(n){
@@ -930,6 +940,38 @@ $("ovAj").addEventListener("click",e=>{if(e.target.id==="ovAj")cerrarAj();const 
   const cr=e.target.closest("[data-catres]");if(cr){const id=cr.dataset.catres;editarCats(cs=>{const c=cs.find(x=>x.id===id);if(c)c.off=false})}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ovAj").classList.contains("on"))cerrarAj()});
 
+// ---- importar respaldo de la versión anterior ----
+let impDatos=null;
+const DOC_OK=/^(metas|semanas|notas|ajustes|mes-\d{4}-\d{2})$/;
+$("impFile").onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value="";$("impEstado").textContent="";$("impBox").hidden=true;impDatos=null;if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j||j.app!=="senda"||!j.docs||typeof j.docs!=="object")throw 0;
+    const ks=Object.keys(j.docs).filter(k=>DOC_OK.test(k));if(!ks.length)throw 0;
+    const dias=ks.filter(k=>k.startsWith("mes-")).reduce((n,k)=>n+Object.keys((j.docs[k]&&j.docs[k].dias)||{}).length,0);
+    const nf=Object.keys(j.fotos||{}).length;
+    impDatos=j;
+    $("impTx").textContent=`Respaldo${j.exportado?" del "+String(j.exportado).slice(0,10):""}: ${((j.docs.metas||{}).items||[]).length} metas, ${((j.docs.notas||{}).items||[]).length} notas, ${dias} días registrados y ${nf} foto${nf===1?"":"s"}. Esto reemplaza lo que tengas en esta cuenta.`;
+    $("impBox").hidden=false;
+  }catch(err){$("impEstado").textContent="Ese archivo no es un respaldo de Senda."}
+};
+$("impSi").onclick=async()=>{
+  if(!impDatos||!base)return;const j=impDatos;$("impSi").disabled=true;
+  try{
+    const mapa={},fs=Object.entries(j.fotos||{});let i=0;
+    for(const [viejo,dataURL] of fs){i++;$("impEstado").textContent=`Subiendo fotos ${i} de ${fs.length}…`;
+      if(!assets||typeof dataURL!=="string"||!dataURL.startsWith("data:image/"))continue;
+      try{const b=await (await fetch(dataURL)).blob();const r=await assets.upload(b,{type:b.type||"image/jpeg"});mapa[viejo]=r.id}catch(err){}}
+    const docs=JSON.parse(JSON.stringify(j.docs));
+    if(docs.notas&&Array.isArray(docs.notas.items))docs.notas.items.forEach(n=>{n.f=(n.f||[]).map(x=>mapa[x]).filter(Boolean)});
+    const ks=Object.keys(docs).filter(k=>DOC_OK.test(k));i=0;
+    for(const k of ks){i++;$("impEstado").textContent=`Guardando ${i} de ${ks.length}…`;await base.doc(k).set(docs[k]);if(k.startsWith("mes-"))suscribir(k)}
+    const perdidas=fs.length-Object.keys(mapa).length;
+    $("impEstado").textContent="Listo: tus datos ya están en esta cuenta."+(perdidas?` ${perdidas} foto${perdidas>1?"s no se pudieron":" no se pudo"} subir.`:"");
+    $("impBox").hidden=true;impDatos=null;render();
+  }catch(err){$("impEstado").textContent="No se pudo importar. Revisa tu conexión e intenta de nuevo."}
+  $("impSi").disabled=false;
+};
+
 // ---- deshacer ----
 let undoFn=null,tT;
 function toast(t,fn){undoFn=fn;$("toastTx").textContent=t;$("undo").hidden=!fn;$("toast").classList.add("on");clearTimeout(tT);tT=setTimeout(()=>$("toast").classList.remove("on"),5000)}
@@ -962,7 +1004,7 @@ document.addEventListener("click",e=>{
   if(ds.hc){hCat=ds.hc;dibujar();return}
   if(ds.nt!==undefined){nTema=ds.nt==="+ Otro"?($("nTemaOtro").value.trim()||"Otro"):ds.nt;renderTemas();if(!$("nTemaOtro").hidden)$("nTemaOtro").focus();return}
   if(ds.fq!==undefined){fotos.splice(+ds.fq,1);renderFotos();return}
-  if(ds.ver){$("vImg").src="/_blob/"+ds.ver;$("viewer").classList.add("on");return}
+  if(ds.ver){const v=$("vImg");v.src=PIX;fotoURL(ds.ver).then(u=>{v.src=u}).catch(()=>{});$("viewer").classList.add("on");return}
   if(ds.ned){abrir(S.notas.items.find(x=>x.id===ds.ned));return}
   if(ds.ntog){const n=S.notas.items.find(x=>x.id===ds.ntog);if(n){n.done=!n.done;n.hecha=n.done?hoy():"";marcar("notas");render()}return}
   if(ds.tog){const p=dia(sel).p.find(x=>x.id===ds.tog);if(p){p.done=!p.done;marcar(mesDe(sel));render()}return}
@@ -1001,6 +1043,7 @@ setInterval(()=>{const h=hoy();if(h!==render.ult){if(sel===render.ult)sel=h;rend
     tCarga=setTimeout(()=>setSync("Tus datos tardan en llegar; puede que veas una versión anterior."),10000);
     ["metas","semanas","notas","ajustes"].forEach(suscribir);
     try{assets=await cl.use("assets")}catch(e){assets=null}
+    resolverFotos();
     renderFotos();
     asegurarMes(hoy());asegurarMes(add(lunes(hoy()),-1));asegurarMes(add(hoy(),-7));
   }catch(e){setSync("Guardado en este navegador.");semListo=true;render()}
