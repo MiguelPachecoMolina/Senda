@@ -403,6 +403,11 @@ button.ajcta{width:100%;border:0;color:var(--ink);font:inherit;text-align:left;c
 .fborr{margin:6px 0 0;color:var(--mute);font-size:14px;font-style:italic}
 .ajop{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:52px;width:100%;border:0;background:none;color:var(--ink);font:600 15px "Nunito Sans",sans-serif;text-align:left;cursor:pointer}
 .ajop+.ajop{border-top:1px solid var(--line)}.ajop span{flex:1}.ajop b{color:var(--g);font-size:18px}
+#ovConf{align-items:center;padding:16px}
+.cfs{max-width:360px;border-radius:20px;text-align:center;padding:22px 18px 18px;gap:8px}
+.cfs h2{font-size:19px;margin:0}.cfs #cfTx{color:var(--mute);overflow-wrap:anywhere}
+.cfs .grid2{margin-top:8px}
+#cfSi{background:var(--warnink);color:var(--card)}
 </style>
 <script>try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}</script>
 </head>
@@ -594,7 +599,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <p class="mute" style="margin:0">Para editar o quitar categorías, ve a Ajustes (el engrane).</p>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button type="button" class="ghost" id="ncNo">Cancelar</button><button class="btn">Agregar</button></div>
 </form></div>
-<div class="ov" id="ovConf"><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="cfTit" aria-describedby="cfTx">
+<div class="ov" id="ovConf"><div class="sheet cfs" role="alertdialog" aria-modal="true" aria-labelledby="cfTit" aria-describedby="cfTx">
   <h2 id="cfTit">¿Borrar este objetivo?</h2>
   <p id="cfTx" style="margin:0"></p>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button type="button" class="ghost" id="cfNo">Cancelar</button><button type="button" class="btn" id="cfSi">Sí, borrar</button></div>
@@ -942,11 +947,13 @@ function heredar(l){
   if(S.semanas.w[l]!==undefined)return;
   for(let i=1;i<=12;i++){const prev=S.semanas.w[add(l,-7*i)];if(prev!==undefined){S.semanas.w[l]=prev.map(o=>({...o,id:uid(),m:0}));marcar("semanas");return}}
 }
-function confirmar(o,l){cfObj={id:o.id,l};$("cfTx").textContent=`«${o.t}» se quitará de esta semana. Las semanas pasadas y tu Historial no cambian.`;$("ovConf").classList.add("on");setTimeout(()=>$("cfNo").focus(),30)}
-const cfCerrar=()=>{$("ovConf").classList.remove("on");cfObj=null};
+let cfFn=null;
+function pedirBorrar(tit,tx,fn){cfFn=fn;cfObj=true;$("cfTit").textContent=tit;$("cfTx").textContent=tx;$("cfTx").hidden=!tx;$("ovConf").classList.add("on");setTimeout(()=>$("cfNo").focus(),30)}
+function confirmar(o,l){pedirBorrar("¿Borrar este objetivo?",`«${o.t}» se quitará de esta semana. Las semanas pasadas y tu Historial no cambian.`,()=>{const arr=S.semanas.w[l]||[],i=arr.findIndex(x=>x.id===o.id);if(i>=0){arr.splice(i,1);marcar("semanas");render();toast("Objetivo borrado",null)}})}
+const cfCerrar=()=>{$("ovConf").classList.remove("on");cfObj=null;cfFn=null};
 $("cfNo").onclick=cfCerrar;$("ovConf").addEventListener("click",e=>{if(e.target.id==="ovConf")cfCerrar()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cfObj)cfCerrar()});
-$("cfSi").onclick=()=>{if(!cfObj)return;const arr=S.semanas.w[cfObj.l]||[],i=arr.findIndex(x=>x.id===cfObj.id);if(i>=0){const[x]=arr.splice(i,1),l=cfObj.l;marcar("semanas");render();toast("Objetivo borrado",()=>{arr.splice(i,0,x);marcar("semanas");render()})}cfCerrar()};
+$("cfSi").onclick=()=>{const f=cfFn;cfCerrar();if(f)f()};
 function planAviso(){
   const h=hoy(),dw=parse(h).getDay(),nx=add(lunes(h),7),hay=S.semanas.w[nx]!==undefined;
   if(!(dw===5||dw===6||dw===0)||hay)return "";
@@ -1210,15 +1217,17 @@ document.addEventListener("click",e=>{
   if(ds.ned){abrir(S.notas.items.find(x=>x.id===ds.ned));return}
   if(ds.ntog){const n=S.notas.items.find(x=>x.id===ds.ntog);if(n){n.done=!n.done;n.hecha=n.done?hoy():"";marcar("notas");render();if(n.done)festejarChk(`[data-ntog="${n.id}"]`)}return}
   if(ds.tog){const p=dia(sel).p.find(x=>x.id===ds.tog);if(p){p.done=!p.done;marcar(mesDe(sel));render();if(p.done){festejarChk(`[data-tog="${p.id}"]`);if(dia(sel).p.every(x=>x.done))diaCerrado()}}return}
-  const quitar=(arr,id,doc,lab)=>{const i=arr.findIndex(x=>x.id===id);if(i<0)return;const[x]=arr.splice(i,1);marcar(doc);render();toast(lab+" borrado",()=>{arr.splice(i,0,x);marcar(doc);render()})};
-  if(ds.delp)return quitar(dia(sel).p,ds.delp,mesDe(sel),"Pendiente");
-  if(ds.dela)return quitar(dia(sel).a,ds.dela,mesDe(sel),"Registro");
+  // Pide confirmación y borra; la lista se vuelve a leer al confirmar por si llegó una versión nueva.
+  const quitar=(get,id,doc,lab)=>{const x=get().find(y=>y.id===id);if(!x)return;const nom=lab==="Registro"?(CAT[x.c]?CAT[x.c].n:"")+(x.t?" · "+x.t:""):(x.sub||x.t||"");
+    pedirBorrar(`¿Borrar ${lab==="Nota"?"esta nota":lab==="Meta"?"esta meta":"este "+lab.toLowerCase()}?`,nom?`«${nom.slice(0,80)}»`:"",()=>{const arr=get(),i=arr.findIndex(y=>y.id===id);if(i<0)return;arr.splice(i,1);marcar(doc);render();toast(lab+(lab==="Nota"||lab==="Meta"?" borrada":" borrado"),null)})};
+  if(ds.delp)return quitar(()=>dia(sel).p,ds.delp,mesDe(sel),"Pendiente");
+  if(ds.dela)return quitar(()=>dia(sel).a,ds.dela,mesDe(sel),"Registro");
   if(ds.delo){const o=(S.semanas.w[semSel]||[]).find(x=>x.id===ds.delo);if(!o)return;confirmar(o,semSel);return}
   if(ds.nexp){abiertas.has(ds.nexp)?abiertas.delete(ds.nexp):abiertas.add(ds.nexp);renderNotas();return}
   if(ds.nuevacat){abrirNC(ds.nuevacat);return}
   if(ds.plannext){semSel=add(lunes(hoy()),7);location.hash="semana";render();return}
-  if(ds.delm)return quitar(S.metas.items,ds.delm,"metas","Meta");
-  if(ds.ndel)return quitar(S.notas.items,ds.ndel,"notas","Nota");
+  if(ds.delm)return quitar(()=>S.metas.items,ds.delm,"metas","Meta");
+  if(ds.ndel)return quitar(()=>S.notas.items,ds.ndel,"notas","Nota");
   if(ds.om){const o=(S.semanas.w[semSel]||[]).find(x=>x.id===ds.om);if(o){o.m=Math.max(0,Math.min(7,(o.m||0)+ +ds.d));marcar("semanas");render()}return}
   if(b.id==="irReg"){$("aTx").scrollIntoView({block:"center"});$("aTx").focus();return}
   if(ds.abrir){if(ds.abrir==="nota")abrir();else{const f=$(ds.abrir==="meta"?"fMeta":"fObj");f.closest("details").open=true;f.querySelector("input").focus()}return}
