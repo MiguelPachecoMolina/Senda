@@ -315,6 +315,16 @@ html.sin-sesion #login{display:grid;min-height:100vh;min-height:100dvh;place-ite
 #intro .cam{stroke-dasharray:100;animation:s-trazo .6s .25s ease-out both}
 #intro .nm{animation:s-nombre .5s .3s ease-out both}
 @keyframes s-salir{0%,75%{opacity:1}100%{opacity:0}}
+#intro.corta{animation:s-salir-c .7s ease forwards}
+#intro.corta .sol{animation:none}
+#intro.corta .h1,#intro.corta .h2,#intro.corta .h3{animation:s-loma .35s ease-out both}
+#intro.corta .cam{animation:s-trazo .35s .05s ease-out both}
+#intro.corta .nm{animation:s-nombre .3s .05s ease-out both}
+@keyframes s-salir-c{0%,55%{opacity:1}100%{opacity:0}}
+@keyframes s-der{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes s-izq{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes s-fade{from{opacity:0}to{opacity:1}}
+#mwrap{overflow-x:clip}
 @keyframes s-sube{from{transform:translateY(60px)}to{transform:none}}
 @keyframes s-loma{from{transform:translateY(40px)}to{transform:none}}
 @keyframes s-trazo{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
@@ -338,9 +348,10 @@ html.sin-sesion #login{display:grid;min-height:100vh;min-height:100dvh;place-ite
 .wrapchk.rebota .chk{animation:s-rebote .35s ease}
 .late{animation:s-late .45s ease}
 .scene .pingc.on{transform-box:fill-box;transform-origin:center;animation:s-ping .7s ease-out forwards}
-section.view.entra{animation:s-entra .15s ease-out}
+section.view.entra-d{animation:s-der .24s cubic-bezier(.2,.8,.3,1)}
+section.view.entra-i{animation:s-izq .24s cubic-bezier(.2,.8,.3,1)}
 }
-@media (prefers-reduced-motion:reduce){#intro,.confw{display:none!important}}
+@media (prefers-reduced-motion:reduce){#intro,.confw{display:none!important}section.view.entra-d,section.view.entra-i{animation:s-fade .24s ease}}
 .avp{display:grid;gap:6px}
 .avr{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .avr input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--g);flex:none}
@@ -411,13 +422,13 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
 (function(){try{
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
-  if(localStorage.getItem("senda-intro")===k)return;localStorage.setItem("senda-intro",k);
+  const corta=localStorage.getItem("senda-intro")===k;localStorage.setItem("senda-intro",k);
   const c=cielo(),W=Math.max(320,innerWidth),H=Math.round(Math.min(innerHeight*.55,W*.9));
   const yF=x=>H*.8+H*.06*Math.sin(x/W*Math.PI*2.2+.6),pts=[0,1,2,3,4,5,6].map(i=>{const x=W*(.1+.8*i/6);return (x).toFixed(1)+" "+(yF(x)-8).toFixed(1)});
-  const el=document.createElement("div");el.id="intro";el.setAttribute("aria-hidden","true");
+  const el=document.createElement("div");el.id="intro";if(corta)el.className="corta";el.setAttribute("aria-hidden","true");
   el.style.background=`linear-gradient(${c.s1},${c.s2} 70%)`;el.style.color=c.ink;
   el.innerHTML=`<div class="nm"><b>Senda</b><small>Un día a la vez</small></div><svg viewBox="0 0 ${W} ${H}" style="height:${H}px">${astroSVG(W,H,c)}${lomasSVG(W,H,c)}<path class="cam" pathLength="100" d="M${pts.join(" L")}" style="fill:none;stroke:${c.f==="noche"?"#f6efd9":"var(--card)"};stroke-width:3;stroke-linecap:round;opacity:${c.f==="noche"?.7:1}"/></svg>`;
-  document.body.prepend(el);setTimeout(()=>el.remove(),1150);
+  document.body.prepend(el);setTimeout(()=>el.remove(),corta?750:1150);
 }catch(e){}})();
 </script>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#3a7410"/><g transform="translate(3.5 3) scale(.75)"><path d="M14 26V13" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 15c0-6-4-9-10-9 0 6 4 9 10 9zM14 12c0-5 3-8 9-8 0 5-3 8-9 8z" fill="#fff"/><circle cx="14" cy="26" r="1.5" fill="#ffd166"/></g></svg></div>
@@ -1202,7 +1213,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.pm;if(!id)return;const m=S.metas.items.find(x=>x.id===id);if(m){const antes=+m.prog||0;m.prog=+e.target.value;if(m.prog>=100&&antes<100)celebrar=m.id;else if(m.prog<100&&celebrar===m.id)celebrar=null;e.target.nextElementSibling.textContent=m.prog+"%";marcar("metas")}});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.pm)renderMetas()});
 
-function ruta(){const v=["inicio","hoy","pendientes","semana","historial","metas"].includes(location.hash.slice(1))?location.hash.slice(1):"inicio";document.querySelectorAll("section.view").forEach(s=>{const on=s.id==="v-"+v;if(on&&vista!==v){s.classList.remove("entra");void s.offsetWidth;s.classList.add("entra")}s.classList.toggle("on",on)});document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo(0,0);vista=v;$("hwrap").classList.toggle("wide",v==="inicio");$("mwrap").classList.toggle("wide",v==="inicio");setHeader();dibujar();drawScene()}
+function ruta(){const v=["inicio","hoy","pendientes","semana","historial","metas"].includes(location.hash.slice(1))?location.hash.slice(1):"inicio";document.querySelectorAll("section.view").forEach(s=>{const on=s.id==="v-"+v;if(on&&vista!==v){const O=["inicio","hoy","pendientes","semana","historial","metas"];s.classList.remove("entra-d","entra-i");void s.offsetWidth;s.classList.add(O.indexOf(v)>O.indexOf(vista)?"entra-d":"entra-i")}s.classList.toggle("on",on)});document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo(0,0);vista=v;$("hwrap").classList.toggle("wide",v==="inicio");$("mwrap").classList.toggle("wide",v==="inicio");setHeader();dibujar();drawScene()}
 window.addEventListener("hashchange",ruta);ruta();
 // atajos del ícono (manifest): ?ir=registrar o ?ir=pendiente
 {const ir=new URLSearchParams(location.search).get("ir");if(ir){history.replaceState(null,"",location.pathname+location.hash);const el=$(ir==="registrar"?"aTx":ir==="pendiente"?"pTx":"");if(el)setTimeout(()=>{el.scrollIntoView({block:"center"});el.focus()},350)}}
