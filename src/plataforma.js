@@ -7,8 +7,10 @@ import {
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
 } from "firebase/auth";
 import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot, deleteField
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot, deleteField,
+  collection, addDoc, serverTimestamp
 } from "firebase/firestore";
+import { getFunctions, httpsCallable } from "firebase/functions";
 import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messaging";
 import { getStorage, ref as sref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { firebaseConfig, vapidKey } from "./config.js";
@@ -275,6 +277,41 @@ async function iniciarAvisos() {
     reg.showNotification("Así se verán tus avisos", { body: "Hoy tienes 2 pendientes. Mañana entregas «Deber de cálculo».", icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "prueba" });
   };
 }
+
+// ---- comentarios y borrar cuenta ----
+const fCom = $("fCom");
+if (fCom) fCom.onsubmit = async (ev) => {
+  ev.preventDefault();
+  const tx = $("comTx").value.trim();
+  if (!tx) { $("comTx").focus(); return; }
+  $("comBtn").disabled = true; $("comEstado").textContent = "Enviando…";
+  try {
+    await addDoc(collection(fs, "comentarios"), {
+      uid: usuario.uid, correo: usuario.email || "", texto: tx.slice(0, 1000),
+      fecha: serverTimestamp(), dispositivo: navigator.userAgent.slice(0, 160)
+    });
+    $("comTx").value = ""; $("comEstado").textContent = "¡Gracias! Ya llegó tu comentario.";
+  } catch (e) { $("comEstado").textContent = "No se pudo enviar. Revisa tu internet e intenta de nuevo."; }
+  $("comBtn").disabled = false;
+};
+const brTx = $("brTx");
+if (brTx) brTx.oninput = () => { $("brBtn").disabled = brTx.value.trim().toUpperCase() !== "BORRAR"; };
+const fBorrar = $("fBorrar");
+if (fBorrar) fBorrar.onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (brTx.value.trim().toUpperCase() !== "BORRAR") return;
+  $("brBtn").disabled = true; $("brEstado").textContent = "Borrando tu cuenta…";
+  try {
+    try { await deleteToken(getMessaging(app)); } catch (e) {}
+    await httpsCallable(getFunctions(app, "us-central1"), "borrarCuenta")();
+    ["senda-fcm", "senda-intro"].forEach((k) => localStorage.removeItem(k));
+    $("brEstado").textContent = "Listo. Tu cuenta y tus datos se borraron.";
+    setTimeout(() => signOut(auth).catch(() => location.reload()), 1200);
+  } catch (e) {
+    $("brEstado").textContent = "No se pudo borrar. Revisa tu internet e intenta de nuevo.";
+    $("brBtn").disabled = false;
+  }
+};
 
 // ---- app instalable: service worker ----
 if ("serviceWorker" in navigator) {

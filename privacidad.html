@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aviso de privacidad · Senda</title>
+<meta name="theme-color" content="#3a7410">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5ef,#0f130b);--card:light-dark(#fff,#1a2013);--ink:light-dark(#17210f,#eef3e6);--mute:light-dark(#56624c,#a5b298);--line:light-dark(#dde3d5,#2f3826);--g:light-dark(#3a7410,#a3dc5e);--soft:light-dark(#d9f0b8,#2c3d18)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 18px 48px}
+h1,h2{font-family:Sora,sans-serif;line-height:1.2;letter-spacing:-.01em}
+h1{font-size:28px;margin:12px 0 4px}h2{font-size:19px;margin:28px 0 6px}
+p,li{max-width:64ch}ul{padding-left:1.2em}li{margin:4px 0}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:16px}
+.res{background:var(--soft);border:0}
+a{color:var(--g);font-weight:700}
+.volver{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a class="volver" href="./">‹ Volver a Senda</a>
+<h1>Aviso de privacidad</h1>
+<p class="mute">Última actualización: 1 de diciembre de 2026</p>
+
+<div class="card res">
+<p style="margin:0"><b>En corto:</b> Senda guarda lo que escribes para que lo veas en tus dispositivos. Nadie más que tú lo ve desde la app. No hay anuncios, no vendemos nada y puedes borrar todo cuando quieras.</p>
+</div>
+
+<h2>¿Qué es Senda?</h2>
+<p>Un proyecto personal de Mike Pacheco, en prueba con un grupo pequeño de amigos. No es un servicio comercial.</p>
+
+<h2>Qué se guarda</h2>
+<ul>
+<li>Tu cuenta: correo y nombre (si entras con Google).</li>
+<li>Lo que escribes en la app: metas, objetivos, pendientes, actividades, notas, categorías y tu apodo.</li>
+<li>Las fotos que agregas a tus notas (se achican antes de subirse).</li>
+<li>Si activas los avisos: un identificador de tu dispositivo para poder mandarlos, tu zona horaria y tus preferencias.</li>
+<li>Los comentarios que envíes desde Ajustes.</li>
+</ul>
+<p>Tu tema y modo (claro u oscuro) se guardan solo en tu dispositivo.</p>
+
+<h2>Dónde se guarda</h2>
+<p>En Google Firebase (Authentication, Firestore y Storage), en servidores de Estados Unidos. Todo viaja cifrado (HTTPS) y Google lo guarda cifrado.</p>
+
+<h2>Quién puede verlo</h2>
+<ul>
+<li><b>Tú.</b> Las reglas de seguridad hacen que cada cuenta solo pueda leer y escribir sus propios datos y fotos.</li>
+<li><b>El administrador del proyecto (Mike).</b> Como dueño del proyecto en Firebase, técnicamente puede ver los datos guardados. Se compromete a no revisarlos, salvo que tú se lo pidas para resolver un problema.</li>
+<li><b>Google</b>, como proveedor que guarda la información, bajo sus propias políticas.</li>
+</ul>
+<p>No hay anuncios ni herramientas de analítica, y tus datos no se venden ni se comparten con nadie más.</p>
+
+<h2>Avisos</h2>
+<p>Solo llegan si los activas en Ajustes → Avisos. Como máximo uno al día, y puedes apagarlos cuando quieras.</p>
+
+<h2>Fotos</h2>
+<p>Se borran al borrar la nota o al quitarlas de ella. En Ajustes → Fotos puedes elegir que se borren solas un tiempo después de marcar la nota como hecha.</p>
+
+<h2>Borrar tu cuenta</h2>
+<p>En Ajustes → Borrar mi cuenta se eliminan de inmediato tus datos, fotos, avisos, comentarios y tu cuenta. No se puede deshacer.</p>
+
+<h2>Contacto</h2>
+<p>Escribe desde Ajustes → Enviar comentarios.</p>
+</main>
+</body>
+</html>
