@@ -930,12 +930,13 @@ document.addEventListener("change",async e=>{
     catch(err){$("nEstado").textContent=err&&err.code==="too_large"?"La foto es muy pesada.":err&&err.code==="quota_or_state"?"Se llenó el espacio para fotos.":"No se pudo subir la foto. Intenta de nuevo."}
     subiendo--;renderFotos()}
 });
+function borrarFotos(ids){if(!assets||!assets.remove)return;(ids||[]).forEach(id=>assets.remove(id).catch(()=>{}))}
 $("fNota").onsubmit=e=>{e.preventDefault();
   if(subiendo){$("nEstado").textContent="Espera a que terminen de subir las fotos.";return}
   const t=$("nTx").value.trim(),sub=$("nSub").value.trim();if(!t&&!sub&&!fotos.length){$("nTx").focus();return}
   const tema=temas().includes(nTema)?nTema:($("nTemaOtro").value.trim()||"Otro");
   const datos={t,sub,tema,reg:$("nReg").value||hoy(),ent:$("nEnt").value||"",f:fotos};
-  if(ed){const n=S.notas.items.find(x=>x.id===ed);if(n)Object.assign(n,datos)}else S.notas.items.push({id:uid(),...datos,done:false});
+  if(ed){const n=S.notas.items.find(x=>x.id===ed);if(n){const quit=(n.f||[]).filter(id=>!fotos.includes(id));Object.assign(n,datos);borrarFotos(quit)}}else S.notas.items.push({id:uid(),...datos,done:false});
   nTema=tema;marcar("notas");cerrar();render();toast(ed?"Nota actualizada":"Nota guardada",null);
 };
 $("vCerrar").onclick=()=>$("viewer").classList.remove("on");
@@ -1219,7 +1220,7 @@ document.addEventListener("click",e=>{
   if(ds.tog){const p=dia(sel).p.find(x=>x.id===ds.tog);if(p){p.done=!p.done;marcar(mesDe(sel));render();if(p.done){festejarChk(`[data-tog="${p.id}"]`);if(dia(sel).p.every(x=>x.done))diaCerrado()}}return}
   // Pide confirmación y borra; la lista se vuelve a leer al confirmar por si llegó una versión nueva.
   const quitar=(get,id,doc,lab)=>{const x=get().find(y=>y.id===id);if(!x)return;const nom=lab==="Registro"?(CAT[x.c]?CAT[x.c].n:"")+(x.t?" · "+x.t:""):(x.sub||x.t||"");
-    pedirBorrar(`¿Borrar ${lab==="Nota"?"esta nota":lab==="Meta"?"esta meta":"este "+lab.toLowerCase()}?`,nom?`«${nom.slice(0,80)}»`:"",()=>{const arr=get(),i=arr.findIndex(y=>y.id===id);if(i<0)return;arr.splice(i,1);marcar(doc);render();toast(lab+(lab==="Nota"||lab==="Meta"?" borrada":" borrado"),null)})};
+    pedirBorrar(`¿Borrar ${lab==="Nota"?"esta nota":lab==="Meta"?"esta meta":"este "+lab.toLowerCase()}?`,nom?`«${nom.slice(0,80)}»`:"",()=>{const arr=get(),i=arr.findIndex(y=>y.id===id);if(i<0)return;const[q]=arr.splice(i,1);marcar(doc);render();if(lab==="Nota")borrarFotos(q.f);toast(lab+(lab==="Nota"||lab==="Meta"?" borrada":" borrado"),null)})};
   if(ds.delp)return quitar(()=>dia(sel).p,ds.delp,mesDe(sel),"Pendiente");
   if(ds.dela)return quitar(()=>dia(sel).a,ds.dela,mesDe(sel),"Registro");
   if(ds.delo){const o=(S.semanas.w[semSel]||[]).find(x=>x.id===ds.delo);if(!o)return;confirmar(o,semSel);return}

@@ -18,7 +18,10 @@ exports.avisos = onSchedule(
     const limpiar = new Date().getUTCHours() === 9;
     for (const col of personas) {
       try { await revisar(db, col); } catch (e) { logger.error("Error con " + col.id, e); }
-      if (limpiar) { try { await limpiarFotos(db, col); } catch (e) { logger.error("Limpieza " + col.id, e); } }
+      if (limpiar) {
+        try { await limpiarFotos(db, col); } catch (e) { logger.error("Limpieza " + col.id, e); }
+        try { await fotosHuerfanas(col); } catch (e) { logger.error("Huérfanas " + col.id, e); }
+      }
     }
   }
 );
@@ -68,4 +71,21 @@ async function limpiarFotos(db, col) {
     tx.update(ref, { items });
     logger.info(`Fotos borradas para ${col.id}: ${borrar.length}`);
   });
+}
+
+// Borra fotos que ya ninguna nota usa (notas borradas, fotos quitadas o subidas sin guardar).
+// Solo las de más de un día, para no tocar una que se esté subiendo en este momento.
+async function fotosHuerfanas(col) {
+  const notas = ((await col.doc("notas").get()).data() || {}).items || [];
+  const usadas = new Set(notas.flatMap((n) => n.f || []));
+  const prefijo = `usuarios/${col.id}/fotos/`;
+  const [archivos] = await admin.storage().bucket().getFiles({ prefix: prefijo });
+  const ayer = Date.now() - 864e5;
+  let n = 0;
+  for (const f of archivos) {
+    const id = f.name.slice(prefijo.length);
+    if (!id || usadas.has(id) || new Date(f.metadata.timeCreated).getTime() > ayer) continue;
+    await f.delete({ ignoreNotFound: true }); n++;
+  }
+  if (n) logger.info(`Fotos huérfanas borradas para ${col.id}: ${n}`);
 }

@@ -10,7 +10,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot, deleteField
 } from "firebase/firestore";
 import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messaging";
-import { getStorage, ref as sref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getStorage, ref as sref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { firebaseConfig, vapidKey } from "./config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -68,6 +68,12 @@ const assetsApi = Object.freeze({
     const url = await getDownloadURL(rutaFoto(id));
     urls.set(id, url);
     return { id, url, sizeBytes: blob.size, contentType: tipo };
+  },
+  // Borra una foto de Storage (al borrar la nota o quitar la foto al editar).
+  async remove(id) {
+    urls.delete(id);
+    try { await deleteObject(rutaFoto(id)); }
+    catch (e) { if (!e || e.code !== "storage/object-not-found") throw e; }
   },
   async url(id) {
     if (urls.has(id)) return urls.get(id);
