@@ -667,6 +667,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <div class="head" style="margin:0"><h2 id="aTit">Algo que hice</h2><button type="button" class="icon" id="aCerrar" aria-label="Cerrar">×</button></div>
   <div class="lab">Actividad</div>
   <div class="chips" id="aCats" style="margin:0" role="radiogroup" aria-label="Actividad"></div>
+  <div id="aObjW" hidden><div class="lab" id="aObjL" style="margin-bottom:8px">¿Es para un objetivo de la semana?</div><div class="chips" id="aObjs" style="margin:0" role="radiogroup" aria-labelledby="aObjL"></div></div>
   <label><div class="lab" style="margin-bottom:4px">¿Qué hiciste? (opcional)</div><input type="text" id="aTx" placeholder="Ej. Pierna y cardio, repasé capítulo 3…" maxlength="140"></label>
   <label><div class="lab" style="margin-bottom:4px">Minutos</div><input type="number" id="aMin" placeholder="Ej. 45" min="0" max="900" inputmode="numeric"></label>
   <button class="btn" id="aGuardar">Registrar</button>
@@ -993,12 +994,22 @@ function renderACats(){
   if(!CATS.some(c=>c[0]===aCat)&&CATS.length)aCat=CATS[0][0];
   $("aCats").innerHTML=CATS.map(c=>`<button type="button" role="radio" aria-checked="${c[0]===aCat}" class="chip${c[0]===aCat?" on":""}" data-cat="${esc(c[0])}"><span class="dot" style="background:${esc(c[2])}"></span>${esc(c[1])}</button>`).join("")+`<button type="button" class="chip" data-nuevacat="act">+ Nueva</button>`;
 }
+let aObj="";
+const objsDe=c=>(S.semanas.w[lunes(sel)]||[]).filter(o=>o.c===c);
+function aObjDef(){const os=objsDe(aCat);aObj=os.length===1?os[0].id:""}
+function renderAObjs(){const os=objsDe(aCat);$("aObjW").hidden=!os.length;if(!os.length)return;if(aObj&&!os.some(o=>o.id===aObj))aObj="";
+  const ch=(id,t)=>`<button type="button" role="radio" aria-checked="${aObj===id}" class="chip${aObj===id?" on":""}" data-aobj="${esc(id)}">${esc(t)}</button>`;
+  $("aObjs").innerHTML=os.map(o=>ch(o.id,o.t)).join("")+ch("","No, otra cosa")}
 function renderPCats(){const v=$("pCat").value;
   $("pCats").innerHTML=CATS.map(c=>`<button type="button" role="radio" aria-checked="${c[0]===v}" class="chip${c[0]===v?" on":""}" data-pcat="${esc(c[0])}"><span class="dot" style="background:${esc(c[2])}"></span>${esc(c[1])}</button>`).join("")+`<button type="button" class="chip" data-nuevacat="pCat">+ Nueva</button>`;
 }
+// Un registro suma a un objetivo solo si se eligió para él (a.o).
+// Registros sin elección (de antes): suman si ese objetivo es el único de su categoría esa semana.
+function cuenta(a,o,l){if(a.o!==undefined)return a.o===o.id;if(a.c!==o.c)return false;return (S.semanas.w[l]||[]).filter(x=>x.c===o.c).length===1}
+const diaObj=(k,o,l)=>dia(k).a.some(a=>cuenta(a,o,l));
 function progObj(o,l){
   if(o.c==="manual")return o.m||0;
-  let n=0;for(let i=0;i<7;i++)if(tieneCat(add(l,i),o.c))n++;return n;
+  let n=0;for(let i=0;i<7;i++)if(diaObj(add(l,i),o,l))n++;return n;
 }
 function renderSemana(){
   const l=semSel,h=hoy(),fin=add(l,6);
@@ -1013,7 +1024,7 @@ function renderSemana(){
   const objs=(S.semanas.w[l]||[]),cumpl=objs.filter(o=>progObj(o,l)>=o.n).length;
   $("stats").innerHTML=[[fmtMin(tot),"registrados"],[activos+" / 7","días activos"],[ph+" / "+pt,"de tu lista, hechos"],[cumpl+" / "+objs.length,"objetivos cumplidos"]].map(s=>`<div class="stat"><b>${s[0]}</b>${s[1]}</div>`).join("");
   $("semBars").innerHTML=ks.map((k,i)=>`<div class="${k===h?"today":""}" title="${fmtMin(mins[i])}"><span>${mins[i]?Math.round(mins[i]/6)/10+"h":""}</span><b style="height:${mins[i]/mx*85}%"></b>${DIAS[parse(k).getDay()]}</div>`).join("");
-  $("lObj").innerHTML=objs.length?objs.map(o=>{const p=progObj(o,l),ok=p>=o.n,lab=o.c==="manual"?"Manual":CAT[o.c]?CAT[o.c].n:"";return `<div class="obj sw"><div class="swc"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button type="button" class="swt" data-tap="o:${o.id}" style="font-weight:700">${ok?"✓ ":""}${esc(o.t)}</button><span class="min">${p} / ${o.n}</span>${o.c==="manual"?`<button class="icon" data-om="${o.id}" data-d="-1" aria-label="Restar uno a ${esc(o.t)}">−</button><button class="icon" data-om="${o.id}" data-d="1" aria-label="Sumar uno a ${esc(o.t)}">+</button>`:""}</div><div class="mute">${esc(lab)}</div><div class="dots" role="img" aria-label="${p} de ${o.n}">${o.c==="manual"?Array.from({length:o.n},(_,i)=>`<span><i class="${i<p?"y":""}">${i<p?"✓":""}</i></span>`).join(""):[0,1,2,3,4,5,6].map(i=>{const k=add(l,i),v=tieneCat(k,o.c);return `<span><i class="${v?"y":""}${k===h?" t":""}${k>h?" f":""}">${v?"✓":""}</i>${LETRA[i]}</span>`}).join("")}</div></div>${SWB("o:"+o.id)}</div>`}).join(""):(S.semanas.w[l]===undefined&&l>lunes(h)&&(S.semanas.w[add(l,-7)]||[]).length?vacio("plan","Aún no planeas esta semana",`Si no cambias nada, el lunes se repiten tus ${(S.semanas.w[add(l,-7)]||[]).length} objetivos de esta semana, con el contador en 0.`,`<button class="btn" id="copiarObj">Usar los mismos y ajustar</button> <button class="ghost" data-abrir="obj">Empezar desde cero</button>`):vacio("plan","Sin objetivos esta semana","Prueba con «Ir al gym 4 veces» y «Estudiar 5 días».",`<button class="btn" data-abrir="obj">Agregar objetivo</button>${l>=lunes(h)&&(S.semanas.w[add(l,-7)]||[]).length?' <button class="ghost" id="copiarObj">Copiar los de la semana pasada</button>':""}`));
+  $("lObj").innerHTML=objs.length?objs.map(o=>{const p=progObj(o,l),ok=p>=o.n,lab=o.c==="manual"?"Manual":CAT[o.c]?CAT[o.c].n:"";return `<div class="obj sw"><div class="swc"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button type="button" class="swt" data-tap="o:${o.id}" style="font-weight:700">${ok?"✓ ":""}${esc(o.t)}</button><span class="min">${p} / ${o.n}</span>${o.c==="manual"?`<button class="icon" data-om="${o.id}" data-d="-1" aria-label="Restar uno a ${esc(o.t)}">−</button><button class="icon" data-om="${o.id}" data-d="1" aria-label="Sumar uno a ${esc(o.t)}">+</button>`:""}</div><div class="mute">${esc(lab)}</div><div class="dots" role="img" aria-label="${p} de ${o.n}">${o.c==="manual"?Array.from({length:o.n},(_,i)=>`<span><i class="${i<p?"y":""}">${i<p?"✓":""}</i></span>`).join(""):[0,1,2,3,4,5,6].map(i=>{const k=add(l,i),v=diaObj(k,o,l);return `<span><i class="${v?"y":""}${k===h?" t":""}${k>h?" f":""}">${v?"✓":""}</i>${LETRA[i]}</span>`}).join("")}</div></div>${SWB("o:"+o.id)}</div>`}).join(""):(S.semanas.w[l]===undefined&&l>lunes(h)&&(S.semanas.w[add(l,-7)]||[]).length?vacio("plan","Aún no planeas esta semana",`Si no cambias nada, el lunes se repiten tus ${(S.semanas.w[add(l,-7)]||[]).length} objetivos de esta semana, con el contador en 0.`,`<button class="btn" id="copiarObj">Usar los mismos y ajustar</button> <button class="ghost" data-abrir="obj">Empezar desde cero</button>`):vacio("plan","Sin objetivos esta semana","Prueba con «Ir al gym 4 veces» y «Estudiar 5 días».",`<button class="btn" data-abrir="obj">Agregar objetivo</button>${l>=lunes(h)&&(S.semanas.w[add(l,-7)]||[]).length?' <button class="ghost" id="copiarObj">Copiar los de la semana pasada</button>':""}`));
   const por={};ks.forEach(k=>dia(k).a.forEach(x=>por[x.c]=(por[x.c]||0)+(+x.min||0)));
   const pm=Math.max(1,...Object.values(por));
   $("catBars").innerHTML=Object.keys(por).length?CATS.filter(c=>por[c[0]]!==undefined).map(c=>`<div class="bar"><span>${c[1]}</span><div class="tr"><div style="width:${por[c[0]]/pm*100}%;background:var(--g)"></div></div><span class="n">${fmtMin(por[c[0]])}</span></div>`).join(""):`<p class="empty">Registra actividades con minutos para ver en qué se va tu tiempo.</p>`;
@@ -1271,7 +1282,7 @@ const cerrarNC=()=>{$("ovNC").classList.remove("on");ncDestino=null};
 $("ncNo").onclick=cerrarNC;$("ovNC").addEventListener("click",e=>{if(e.target.id==="ovNC")cerrarNC()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ncDestino)cerrarNC()});
 $("fNC").onsubmit=e=>{e.preventDefault();const d=ncDestino,id=crearCat($("ncNom").value);if(!id){$("ncNom").focus();return}
-  if(d==="act"){aCat=id;renderACats()}else if(d==="pCat"){$("pCat").value=id;renderPCats()}else if(d==="oCat"){$("oCat").value=id;renderOCats()}else if(d&&$(d)){$(d).value=id;$(d).dataset.prev=id}
+  if(d==="act"){aCat=id;renderACats();aObjDef();renderAObjs()}else if(d==="pCat"){$("pCat").value=id;renderPCats()}else if(d==="oCat"){$("oCat").value=id;renderOCats()}else if(d&&$(d)){$(d).value=id;$(d).dataset.prev=id}
   cerrarNC();toast("Categoría agregada",null)};
 document.addEventListener("change",e=>{const el=e.target;if(!el||el.id!=="mCat")return;
   if(el.value==="__nueva"){el.value=el.dataset.prev||"";abrirNC(el.id)}else el.dataset.prev=el.value});
@@ -1403,7 +1414,7 @@ function abrirPend(p){pEd=p?p.id:null;const h=hoy();$("pTit").textContent=p?"Edi
   $("pTx").value=p?p.t:"";if(p)$("pCat").value=p.c;if(!CATS.some(c=>c[0]===$("pCat").value)&&CATS.length)$("pCat").value=CATS.some(c=>c[0]==="deberes")?"deberes":CATS[0][0];
   $("pGuardar").textContent=p?"Guardar":"Agregar a mi lista";$("pBorrar").hidden=!p;renderPCats();abrirOv("ovPend",$("pTx"),!!p)}
 function abrirAct(a){aEd=a?a.id:null;$("aTit").textContent=a?"Editar registro":sel===hoy()?"Algo que hice":"Algo que hice "+(sel===add(hoy(),-1)?"ayer":"el "+largo(sel).replace(/ de .*/,""));
-  if(a)aCat=a.c;$("aTx").value=a?a.t||"":"";$("aMin").value=a&&a.min?a.min:"";$("aGuardar").textContent=a?"Guardar":"Registrar";$("aBorrar").hidden=!a;renderACats();abrirOv("ovAct",$("aTx"),!!a)}
+  if(a)aCat=a.c;if(a)aObj=a.o!==undefined?a.o:(objsDe(a.c).length===1&&a.c===objsDe(a.c)[0].c?objsDe(a.c)[0].id:"");else aObjDef();renderAObjs();$("aTx").value=a?a.t||"":"";$("aMin").value=a&&a.min?a.min:"";$("aGuardar").textContent=a?"Guardar":"Registrar";$("aBorrar").hidden=!a;renderACats();abrirOv("ovAct",$("aTx"),!!a)}
 $("pBorrar").onclick=()=>{const id=pEd;cerrarOv("ovPend");if(id)borrarItem("p",id)};
 $("aBorrar").onclick=()=>{const id=aEd;cerrarOv("ovAct");if(id)borrarItem("a",id)};
 $("oBorrar").onclick=()=>{const id=oEd;cerrarObj();if(id)borrarItem("o",id)};
@@ -1421,7 +1432,7 @@ $("fPend").onsubmit=e=>{e.preventDefault();const t=$("pTx").value.trim();if(!t){
   if(pEd){const p=dia(sel,true).p.find(x=>x.id===pEd);if(p){p.t=t;p.c=$("pCat").value}}else dia(sel,true).p.push({id:uid(),t,c:$("pCat").value,done:false});
   $("pTx").value="";cerrarOv("ovPend");marcar(mesDe(sel));render();if(!pEd)toast(sel===hoy()?"Agregado a tu lista de hoy":"Agregado a esa lista",null)};
 $("fAct").onsubmit=e=>{e.preventDefault();const t=$("aTx").value.trim(),min=Math.max(0,Math.min(900,parseInt($("aMin").value)||0));const n=new Date();
-  if(aEd){const a=dia(sel,true).a.find(x=>x.id===aEd);if(a){a.c=aCat;a.t=t;a.min=min}}else dia(sel,true).a.push({id:uid(),c:aCat,t,min,h:sel===hoy()?pad(n.getHours())+":"+pad(n.getMinutes()):""});
+  if(aEd){const a=dia(sel,true).a.find(x=>x.id===aEd);if(a){a.c=aCat;a.t=t;a.min=min;a.o=aObj}}else dia(sel,true).a.push({id:uid(),c:aCat,t,min,o:aObj,h:sel===hoy()?pad(n.getHours())+":"+pad(n.getMinutes()):""});
   $("aTx").value="";$("aMin").value="";cerrarOv("ovAct");marcar(mesDe(sel));render();if(!aEd&&sel===hoy()){if(vista!=="hoy")location.hash="hoy";pingHoy=true;vibrar();drawScene()}};
 function renderOCats(){const v=$("oCat").value,ch=(id,n,col)=>`<button type="button" class="chip${v===id?" on":""}" role="radio" aria-checked="${v===id}" data-ocat="${esc(id)}">${col?`<span class="dot" style="background:${col}"></span>`:""}${esc(n)}</button>`;
   $("oCats").innerHTML=CATS.map(c=>ch(c[0],c[1],c[2])).join("")+ch("manual","Manual")+'<button type="button" class="chip" data-ocat="__nueva">+ Nueva</button>';
@@ -1443,7 +1454,8 @@ $("nextW").onclick=()=>{if(semSel<add(lunes(hoy()),7)){semSel=add(semSel,7);rend
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-k]");if(!b)return;const ds=b.dataset;
   if(ds.k){sel=ds.k;asegurarMes(add(sel,-1));location.hash="hoy";render();return}
-  if(ds.cat){aCat=ds.cat;renderACats();return}
+  if(ds.cat){aCat=ds.cat;renderACats();aObjDef();renderAObjs();return}
+  if(ds.aobj!==undefined){aObj=ds.aobj;renderAObjs();return}
   if(ds.pcat){$("pCat").value=ds.pcat;renderPCats();return}
   if(ds.swdel){swCerrar();borrarItem(...ds.swdel.split(":"));return}
   if(ds.tap){const[t,id]=ds.tap.split(":");
