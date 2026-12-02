@@ -394,6 +394,11 @@ button.link{background:none;border:0;padding:0 4px;min-height:44px;cursor:pointe
 .op b{display:block;font-weight:700}.op small{display:block;color:var(--mute);font-size:14px;line-height:1.3}
 .opi{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center;flex:none;color:var(--g)}
 .opi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tgl{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--bg);padding:10px 12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tgl span{flex:1;font-weight:700}.tgl small{display:block;color:var(--mute);font-weight:600;font-size:14px}
+.tgl i{width:50px;height:30px;border-radius:99px;background:var(--edge);position:relative;flex:none;transition:background .2s}
+.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tgl.on i{background:var(--g)}.tgl.on i::after{transform:translateX(20px)}
 .borrarb{color:var(--warnink);border-color:var(--warnink);font-weight:700}
 .mrow+.mrow{border-top:1px solid var(--line)}
 .mrow .swt{display:flex;gap:12px;align-items:center;padding:10px 0}
@@ -659,7 +664,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <label><div class="lab" style="margin-bottom:4px">¿Qué quieres sacar?</div><input type="text" id="pTx" placeholder="Ej. Terminar deber de cálculo" maxlength="140"></label>
   <div class="lab">Categoría</div>
   <div class="chips" id="pCats" style="margin:0" role="radiogroup" aria-label="Categoría"></div>
-  <input type="hidden" id="pCat" value="deberes">
+  <input type="hidden" id="pCat" value="personal">
   <button class="btn" id="pGuardar">Agregar a mi lista</button>
   <button type="button" class="ghost borrarb" id="pBorrar" hidden>Borrar de mi lista</button>
 </form></div>
@@ -667,9 +672,12 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <div class="head" style="margin:0"><h2 id="aTit">Algo que hice</h2><button type="button" class="icon" id="aCerrar" aria-label="Cerrar">×</button></div>
   <div class="lab">Actividad</div>
   <div class="chips" id="aCats" style="margin:0" role="radiogroup" aria-label="Actividad"></div>
-  <div id="aObjW" hidden><div class="lab" id="aObjL" style="margin-bottom:8px">¿Es para un objetivo de la semana?</div><div class="chips" id="aObjs" style="margin:0" role="radiogroup" aria-labelledby="aObjL"></div></div>
+  <div id="aObjW" hidden><button type="button" class="tgl" id="aObjSw" role="switch" aria-checked="false"><span>¿Es para un objetivo de la semana?<small id="aObjSub"></small></span><i aria-hidden="true"></i></button>
+  <div class="chips" id="aObjs" style="margin:8px 0 0" role="radiogroup" aria-label="Objetivo"></div></div>
   <label><div class="lab" style="margin-bottom:4px">¿Qué hiciste? (opcional)</div><input type="text" id="aTx" placeholder="Ej. Pierna y cardio, repasé capítulo 3…" maxlength="140"></label>
-  <label><div class="lab" style="margin-bottom:4px">Minutos</div><input type="number" id="aMin" placeholder="Ej. 45" min="0" max="900" inputmode="numeric"></label>
+  <div class="lab" id="aMinL">Minutos</div>
+  <div class="chips" id="aMins" style="margin:0" role="radiogroup" aria-labelledby="aMinL"></div>
+  <label id="aMinW" hidden><span class="lab" style="display:block;margin-bottom:4px">¿Cuántos minutos?</span><input type="number" id="aMin" placeholder="Ej. 50" min="0" max="900" inputmode="numeric"></label>
   <button class="btn" id="aGuardar">Registrar</button>
   <button type="button" class="ghost borrarb" id="aBorrar" hidden>Borrar registro</button>
 </form></div>
@@ -693,7 +701,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <label><div class="lab" style="margin-bottom:4px">¿Qué quieres lograr?</div><input type="text" id="oTx" placeholder="Ej. Ir al gym 4 veces" maxlength="120"></label>
   <div class="lab">Categoría</div>
   <div class="chips" id="oCats" style="margin:0" role="radiogroup" aria-label="Categoría"></div>
-  <input type="hidden" id="oCat" value="gym">
+  <input type="hidden" id="oCat" value="estudio">
   <div class="lab">¿Cuántas veces esta semana?</div>
   <div class="chips" id="oNs" style="margin:0" role="radiogroup" aria-label="Veces a la semana"></div>
   <input type="hidden" id="oN" value="7">
@@ -804,15 +812,17 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
 
 <script>
 {
-let CATS=[["gym","Gym","#f47230"],["estudio","Estudio","#257de0"],["cursos","Cursos","#00b894"],["clases","Clases","#f2a600"],["deberes","Deberes","#ee7fac"],["trabajo","Trabajo","#008a17"],["otro","Otro","#6a4ce2"]];
+// Categorías de inicio. Las de antes (LEGADO) se conservan para quien ya tiene datos con ellas.
+let CATS=[["estudio","Estudio","#257de0"],["ejercicio","Ejercicio","#f47230"],["trabajo","Trabajo","#008a17"],["personal","Personal","#6a4ce2"]];
+const LEGADO=[["gym","Gym","#e65100"],["cursos","Cursos","#00b894"],["clases","Clases","#f2a600"],["deberes","Deberes","#ee7fac"],["otro","Otro","#8d6e63"]];
 const CATS_BASE=CATS.slice();
 const PALETA_EXTRA=["#c2185b","#0097a7","#7cb342","#8d6e63","#3949ab","#e65100","#00897b","#ad1457","#5e35b1","#c0ca33"];
-let ORDEN=["estudio","gym","cursos","clases","deberes","trabajo","otro"];
-let CAT=Object.fromEntries(CATS.map(c=>[c[0],{n:c[1],col:c[2]}]));
+let ORDEN=CATS.map(c=>c[0]);
+let CAT=Object.fromEntries([...CATS.map(c=>[c[0],{n:c[1],col:c[2]}]),...LEGADO.map(c=>[c[0],{n:c[1],col:c[2],off:true}])]);
 function armarCats(){
   const lista=(S.ajustes&&Array.isArray(S.ajustes.cats)&&S.ajustes.cats.length)?S.ajustes.cats:null;
-  if(!lista){CATS=CATS_BASE.slice();ORDEN=["estudio","gym","cursos","clases","deberes","trabajo","otro"];CAT=Object.fromEntries(CATS.map(c=>[c[0],{n:c[1],col:c[2]}]));return}
-  CAT=Object.fromEntries(lista.map(c=>[c.id,{n:c.n,col:c.col,off:!!c.off}]));
+  if(!lista){CATS=CATS_BASE.slice();ORDEN=CATS.map(c=>c[0]);CAT=Object.fromEntries([...CATS.map(c=>[c[0],{n:c[1],col:c[2]}]),...LEGADO.map(c=>[c[0],{n:c[1],col:c[2],off:true}])]);return}
+  CAT=Object.fromEntries([...LEGADO.map(c=>[c[0],{n:c[1],col:c[2],off:true}]),...lista.map(c=>[c.id,{n:c.n,col:c.col,off:!!c.off}])]);
   ORDEN=lista.map(c=>c.id);
   CATS=lista.filter(c=>!c.off).map(c=>[c.id,c.n,c.col]);
 }
@@ -837,7 +847,7 @@ const PIX="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAE
 const fotoURL=id=>assets&&assets.url?assets.url(id):Promise.reject(new Error("sin fotos"));
 function resolverFotos(raiz){(raiz||document).querySelectorAll("img[data-foto]:not([data-pedida])").forEach(img=>{img.dataset.pedida="1";fotoURL(img.dataset.foto).then(u=>{img.src=u}).catch(()=>{img.alt="Foto no disponible"})})}
 const obsFotos=new MutationObserver(()=>resolverFotos());obsFotos.observe(document.body,{childList:true,subtree:true});
-let sel=hoy(),semSel=lunes(hoy()),aCat="gym",db=null,base=null,ls=false;
+let sel=hoy(),semSel=lunes(hoy()),aCat="estudio",db=null,base=null,ls=false;
 const loaded=new Set(),dirty=new Set(),writing=new Set();
 const mesDe=k=>"mes-"+k.slice(0,7);
 const dia=(k,crear)=>{const m=S.meses[mesDe(k)]||(S.meses[mesDe(k)]={dias:{}});m.dias=m.dias||{};let d=m.dias[k];if(!d&&crear)d=m.dias[k]={p:[],a:[]};return d||{p:[],a:[]}};
@@ -965,7 +975,14 @@ ${pts.map((p,i)=>{const on=tieneAct(ks[i]),t=ks[i]===h;return `<circle cx="${p[0
 const roScene=new ResizeObserver(()=>drawScene());roScene.observe($("scene"));
 
 // ---- render ----
-function render(){
+// Si la cuenta usa categorías de antes y no tiene lista propia, se guardan para no perderlas.
+function conservarCats(){
+  if(!window.SENDA_WEB||!recibido.has("ajustes")||(S.ajustes.cats&&S.ajustes.cats.length))return;
+  const u=new Set();Object.values(S.meses).forEach(m=>Object.values((m&&m.dias)||{}).forEach(d=>{(d.a||[]).forEach(x=>u.add(x.c));(d.p||[]).forEach(x=>u.add(x.c))}));
+  Object.values(S.semanas.w||{}).forEach(os=>(os||[]).forEach(o=>u.add(o.c)));S.metas.items.forEach(m=>u.add(m.c));
+  const leg=LEGADO.filter(c=>u.has(c[0]));if(!leg.length)return;
+  S.ajustes.cats=[...CATS_BASE,...leg].map(c=>({id:c[0],n:c[1],col:c[2]}));armarCats();llenarSelects();renderAjCats();marcar("ajustes")}
+function render(){conservarCats();
   const h=hoy(),hr=new Date().getHours();
   setHeader();
   $("fecha").textContent=largo(h).replace(/^./,c=>c.toUpperCase());
@@ -994,12 +1011,19 @@ function renderACats(){
   if(!CATS.some(c=>c[0]===aCat)&&CATS.length)aCat=CATS[0][0];
   $("aCats").innerHTML=CATS.map(c=>`<button type="button" role="radio" aria-checked="${c[0]===aCat}" class="chip${c[0]===aCat?" on":""}" data-cat="${esc(c[0])}"><span class="dot" style="background:${esc(c[2])}"></span>${esc(c[1])}</button>`).join("")+`<button type="button" class="chip" data-nuevacat="act">+ Nueva</button>`;
 }
-let aObj="";
+let aObj="",aSi=false;
 const objsDe=c=>(S.semanas.w[lunes(sel)]||[]).filter(o=>o.c===c);
-function aObjDef(){const os=objsDe(aCat);aObj=os.length===1?os[0].id:""}
+function aObjDef(){const os=objsDe(aCat);aObj=aSi&&os.length===1?os[0].id:"";if(!os.length)aSi=false}
 function renderAObjs(){const os=objsDe(aCat);$("aObjW").hidden=!os.length;if(!os.length)return;if(aObj&&!os.some(o=>o.id===aObj))aObj="";
-  const ch=(id,t)=>`<button type="button" role="radio" aria-checked="${aObj===id}" class="chip${aObj===id?" on":""}" data-aobj="${esc(id)}">${esc(t)}</button>`;
-  $("aObjs").innerHTML=os.map(o=>ch(o.id,o.t)).join("")+ch("","No, otra cosa")}
+  const sw=$("aObjSw"),o=os.find(x=>x.id===aObj);sw.classList.toggle("on",aSi);sw.setAttribute("aria-checked",aSi);
+  $("aObjSub").textContent=!aSi?"No, solo cuenta en "+(CAT[aCat]?CAT[aCat].n:""):o?"Suma a «"+o.t+"»":"Elige cuál";
+  $("aObjs").style.display=aSi?"":"none";
+  $("aObjs").innerHTML=os.map(o=>`<button type="button" role="radio" aria-checked="${aObj===o.id}" class="chip${aObj===o.id?" on":""}" data-aobj="${esc(o.id)}">${esc(o.t)}</button>`).join("")}
+$("aObjSw").onclick=()=>{aSi=!aSi;const os=objsDe(aCat);aObj=aSi&&os.length===1?os[0].id:"";renderAObjs()};
+const MINS=[15,30,45,60,90];
+// Minutos: botones rápidos y «Otro» para escribir el número exacto.
+function pintarMin(v,otro){const esOtro=!!otro||(v>0&&!MINS.includes(v));$("aMinW").hidden=!esOtro;if(!otro)$("aMin").value=v>0?v:"";
+  $("aMins").innerHTML=MINS.map(m=>`<button type="button" role="radio" aria-checked="${!esOtro&&v===m}" class="chip${!esOtro&&v===m?" on":""}" data-amin="${m}">${fmtMin(m)}</button>`).join("")+`<button type="button" role="radio" aria-checked="${esOtro}" class="chip${esOtro?" on":""}" data-amin="otro">Otro</button>`}
 function renderPCats(){const v=$("pCat").value;
   $("pCats").innerHTML=CATS.map(c=>`<button type="button" role="radio" aria-checked="${c[0]===v}" class="chip${c[0]===v?" on":""}" data-pcat="${esc(c[0])}"><span class="dot" style="background:${esc(c[2])}"></span>${esc(c[1])}</button>`).join("")+`<button type="button" class="chip" data-nuevacat="pCat">+ Nueva</button>`;
 }
@@ -1028,7 +1052,7 @@ function renderSemana(){
   const por={};ks.forEach(k=>dia(k).a.forEach(x=>por[x.c]=(por[x.c]||0)+(+x.min||0)));
   const pm=Math.max(1,...Object.values(por));
   $("catBars").innerHTML=Object.keys(por).length?CATS.filter(c=>por[c[0]]!==undefined).map(c=>`<div class="bar"><span>${c[1]}</span><div class="tr"><div style="width:${por[c[0]]/pm*100}%;background:var(--g)"></div></div><span class="n">${fmtMin(por[c[0]])}</span></div>`).join(""):`<p class="empty">Registra actividades con minutos para ver en qué se va tu tiempo.</p>`;
-  $("catRachas").innerHTML=CATS.filter(c=>c[0]!=="otro").map(c=>{const n=racha(k=>tieneCat(k,c[0]));return `<div class="bar"><span>${c[1]}</span><div class="tr"><div style="width:${Math.min(100,n/14*100)}%;background:var(--g)"></div></div><span class="n">${n} ${n===1?"día":"días"}</span></div>`}).join("");
+  $("catRachas").innerHTML=CATS.filter(c=>c[0]!=="otro"&&c[0]!=="personal").map(c=>{const n=racha(k=>tieneCat(k,c[0]));return `<div class="bar"><span>${c[1]}</span><div class="tr"><div style="width:${Math.min(100,n/14*100)}%;background:var(--g)"></div></div><span class="n">${n} ${n===1?"día":"días"}</span></div>`}).join("");
 }
 function metaInfo(m){const dl=m.f?Math.ceil((parse(m.f)-parse(hoy()))/864e5):null;return dl===null?"":dl>0?"faltan "+dl+" días":dl===0?"vence hoy":"venció hace "+(-dl)+" días"}
 function renderMetas(){
@@ -1411,10 +1435,10 @@ $("ovAdd").addEventListener("click",e=>{const b=e.target.closest("[data-add]");i
   if(k==="act")abrirAct();else if(k==="lista"){sel=hoy();render();abrirPend()}else if(k==="nota")abrir();else if(k==="obj"){if(vista!=="plan")semSel=lunes(hoy());abrirObj()}});
 let pEd=null,aEd=null;
 function abrirPend(p){pEd=p?p.id:null;const h=hoy();$("pTit").textContent=p?"Editar":sel===h?"A mi lista de hoy":"A la lista "+(sel===add(h,-1)?"de ayer":"del "+largo(sel).replace(/ de .*/,""));
-  $("pTx").value=p?p.t:"";if(p)$("pCat").value=p.c;if(!CATS.some(c=>c[0]===$("pCat").value)&&CATS.length)$("pCat").value=CATS.some(c=>c[0]==="deberes")?"deberes":CATS[0][0];
+  $("pTx").value=p?p.t:"";if(p)$("pCat").value=p.c;if(!CATS.some(c=>c[0]===$("pCat").value)&&CATS.length)$("pCat").value=CATS.some(c=>c[0]==="personal")?"personal":CATS[0][0];
   $("pGuardar").textContent=p?"Guardar":"Agregar a mi lista";$("pBorrar").hidden=!p;renderPCats();abrirOv("ovPend",$("pTx"),!!p)}
 function abrirAct(a){aEd=a?a.id:null;$("aTit").textContent=a?"Editar registro":sel===hoy()?"Algo que hice":"Algo que hice "+(sel===add(hoy(),-1)?"ayer":"el "+largo(sel).replace(/ de .*/,""));
-  if(a)aCat=a.c;if(a)aObj=a.o!==undefined?a.o:(objsDe(a.c).length===1&&a.c===objsDe(a.c)[0].c?objsDe(a.c)[0].id:"");else aObjDef();renderAObjs();$("aTx").value=a?a.t||"":"";$("aMin").value=a&&a.min?a.min:"";$("aGuardar").textContent=a?"Guardar":"Registrar";$("aBorrar").hidden=!a;renderACats();abrirOv("ovAct",$("aTx"),!!a)}
+  if(a)aCat=a.c;if(a){aObj=a.o!==undefined?a.o:(objsDe(a.c).length===1?objsDe(a.c)[0].id:"");aSi=!!aObj}else{aSi=false;aObj=""}renderAObjs();pintarMin(a&&a.min?+a.min:30);$("aTx").value=a?a.t||"":"";$("aGuardar").textContent=a?"Guardar":"Registrar";$("aBorrar").hidden=!a;renderACats();abrirOv("ovAct",$("aTx"),!!a)}
 $("pBorrar").onclick=()=>{const id=pEd;cerrarOv("ovPend");if(id)borrarItem("p",id)};
 $("aBorrar").onclick=()=>{const id=aEd;cerrarOv("ovAct");if(id)borrarItem("a",id)};
 $("oBorrar").onclick=()=>{const id=oEd;cerrarObj();if(id)borrarItem("o",id)};
@@ -1424,7 +1448,7 @@ $("ajBien").onclick=()=>{cerrarAj();abrirBien()};
 const opts=(incl)=>CATS.map(c=>`<option value="${esc(c[0])}">${esc(c[1])}</option>`).join("")+(incl?'<option value="manual">Manual</option>':"")+'<option value="__nueva">+ Nueva categoría…</option>';
 function llenarSelects(){
   const pon=(id,incl,def)=>{const el=$(id),v=el.value;el.innerHTML=opts(incl);const ok=[...el.options].map(o=>o.value);el.value=ok.includes(v)&&v!=="__nueva"?v:ok.includes(def)?def:ok[0]||"";el.dataset.prev=el.value};
-  pon("mCat",false,"cursos");
+  pon("mCat",false,"estudio");
 }
 llenarSelects();
 
@@ -1432,14 +1456,14 @@ $("fPend").onsubmit=e=>{e.preventDefault();const t=$("pTx").value.trim();if(!t){
   if(pEd){const p=dia(sel,true).p.find(x=>x.id===pEd);if(p){p.t=t;p.c=$("pCat").value}}else dia(sel,true).p.push({id:uid(),t,c:$("pCat").value,done:false});
   $("pTx").value="";cerrarOv("ovPend");marcar(mesDe(sel));render();if(!pEd)toast(sel===hoy()?"Agregado a tu lista de hoy":"Agregado a esa lista",null)};
 $("fAct").onsubmit=e=>{e.preventDefault();const t=$("aTx").value.trim(),min=Math.max(0,Math.min(900,parseInt($("aMin").value)||0));const n=new Date();
-  if(aEd){const a=dia(sel,true).a.find(x=>x.id===aEd);if(a){a.c=aCat;a.t=t;a.min=min;a.o=aObj}}else dia(sel,true).a.push({id:uid(),c:aCat,t,min,o:aObj,h:sel===hoy()?pad(n.getHours())+":"+pad(n.getMinutes()):""});
+  if(aEd){const a=dia(sel,true).a.find(x=>x.id===aEd);if(a){a.c=aCat;a.t=t;a.min=min;a.o=aSi?aObj:""}}else dia(sel,true).a.push({id:uid(),c:aCat,t,min,o:aSi?aObj:"",h:sel===hoy()?pad(n.getHours())+":"+pad(n.getMinutes()):""});
   $("aTx").value="";$("aMin").value="";cerrarOv("ovAct");marcar(mesDe(sel));render();if(!aEd&&sel===hoy()){if(vista!=="hoy")location.hash="hoy";pingHoy=true;vibrar();drawScene()}};
 function renderOCats(){const v=$("oCat").value,ch=(id,n,col)=>`<button type="button" class="chip${v===id?" on":""}" role="radio" aria-checked="${v===id}" data-ocat="${esc(id)}">${col?`<span class="dot" style="background:${col}"></span>`:""}${esc(n)}</button>`;
   $("oCats").innerHTML=CATS.map(c=>ch(c[0],c[1],c[2])).join("")+ch("manual","Manual")+'<button type="button" class="chip" data-ocat="__nueva">+ Nueva</button>';
   const n=+$("oN").value;$("oNs").innerHTML=[1,2,3,4,5,6,7].map(i=>`<button type="button" class="chip${i===n?" on":""}" role="radio" aria-checked="${i===n}" data-on="${i}">${i}</button>`).join("")}
 let oEd=null;
 function abrirObj(o){oEd=o?o.id:null;$("oTit").textContent=o?"Editar objetivo":"Nuevo objetivo";$("oGuardar").textContent=o?"Guardar":"Agregar objetivo";$("oBorrar").hidden=!o;
-  $("oTx").value=o?o.t:"";if(o)$("oCat").value=o.c;const ok=CATS.map(c=>c[0]).concat("manual");if(!ok.includes($("oCat").value))$("oCat").value=ok.includes("gym")?"gym":ok[0];$("oN").value=o?o.n:"7";renderOCats();abrirOv("ovObj",$("oTx"),!!o)}
+  $("oTx").value=o?o.t:"";if(o)$("oCat").value=o.c;const ok=CATS.map(c=>c[0]).concat("manual");if(!ok.includes($("oCat").value))$("oCat").value=ok.includes("estudio")?"estudio":ok[0];$("oN").value=o?o.n:"7";renderOCats();abrirOv("ovObj",$("oTx"),!!o)}
 const cerrarObj=()=>$("ovObj").classList.remove("on");
 $("oCerrar").onclick=cerrarObj;
 $("ovObj").addEventListener("click",e=>{if(e.target.id==="ovObj"){cerrarObj();return}const c=e.target.closest("[data-ocat]");if(c){if(c.dataset.ocat==="__nueva")abrirNC("oCat");else{$("oCat").value=c.dataset.ocat;renderOCats()}return}const n=e.target.closest("[data-on]");if(n){$("oN").value=n.dataset.on;renderOCats()}});
@@ -1456,6 +1480,7 @@ document.addEventListener("click",e=>{
   if(ds.k){sel=ds.k;asegurarMes(add(sel,-1));location.hash="hoy";render();return}
   if(ds.cat){aCat=ds.cat;renderACats();aObjDef();renderAObjs();return}
   if(ds.aobj!==undefined){aObj=ds.aobj;renderAObjs();return}
+  if(ds.amin!==undefined){if(ds.amin==="otro"){$("aMinW").hidden=false;$("aMin").value="";pintarMin(-1,true);$("aMin").focus()}else pintarMin(+ds.amin);return}
   if(ds.pcat){$("pCat").value=ds.pcat;renderPCats();return}
   if(ds.swdel){swCerrar();borrarItem(...ds.swdel.split(":"));return}
   if(ds.tap){const[t,id]=ds.tap.split(":");
