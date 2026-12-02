@@ -31,15 +31,15 @@ async function armarAvisos(av, ahora, leer) {
     const pend = ((await dia(k)).p || []).filter((p) => !p.done).length;
     const notas = ((await leer("notas")) || {}).items || [];
     const abiertas = notas.filter((n) => !n.done && n.ent);
-    const nombre = (n) => corto(n.sub || n.t || "Pendiente");
+    const nombre = (n) => corto(n.sub || n.t || "Entrega");
     const venc = abiertas.filter((n) => n.ent < k), hoyE = abiertas.filter((n) => n.ent === k), manE = abiertas.filter((n) => n.ent === sumar(k, 1));
     const partes = [];
-    if (pend) partes.push("Hoy tienes " + plural(pend, "pendiente", "pendientes") + ".");
+    if (pend) partes.push("Tu lista de hoy tiene " + plural(pend, "cosa", "cosas") + ".");
     if (hoyE.length) partes.push(hoyE.length === 1 ? `Hoy entregas «${nombre(hoyE[0])}».` : `Hoy tienes ${hoyE.length} entregas.`);
     if (manE.length) partes.push(manE.length === 1 ? `Mañana entregas «${nombre(manE[0])}».` : `Mañana tienes ${manE.length} entregas.`);
     if (venc.length) partes.push(plural(venc.length, "entrega vencida", "entregas vencidas") + ".");
     if (partes.length) {
-      mensajes.push({ title: apodo ? `Buenos días, ${apodo}` : "Buenos días", body: partes.join(" "), url: venc.length || hoyE.length ? "./#pendientes" : "./#hoy", tag: "manana", badge: String(pend) });
+      mensajes.push({ title: apodo ? `Buenos días, ${apodo}` : "Buenos días", body: partes.join(" "), url: venc.length || hoyE.length ? "./#entregas" : "./#hoy", tag: "manana", badge: String(pend) });
       marcas["ult.manana"] = k;
     }
   }
@@ -49,7 +49,7 @@ async function armarAvisos(av, ahora, leer) {
     const sem = (await leer("semanas")) || {};
     const lunes = sumar(k, 1);
     if (!sem.w || sem.w[lunes] === undefined) {
-      mensajes.push({ title: apodo ? `${apodo}, planea tu semana` : "Planea tu semana", body: "Ponte 2 o 3 objetivos para arrancar el lunes con claridad.", url: "./#semana", tag: "domingo", badge: "" });
+      mensajes.push({ title: apodo ? `${apodo}, planea tu semana` : "Planea tu semana", body: "Ponte 2 o 3 objetivos para arrancar el lunes con claridad.", url: "./#plan", tag: "domingo", badge: "" });
       marcas["ult.domingo"] = k;
     }
   }
