@@ -151,7 +151,17 @@ conectarLogin();
 
 // ---- cuenta en Ajustes ----
 const salir = $("ajSalir");
-if (salir) salir.onclick = async () => { await signOut(auth); };
+// Al cerrar sesión, este dispositivo deja de recibir los avisos de esa cuenta.
+if (salir) salir.onclick = async () => {
+  try {
+    if (miToken && usuario) {
+      await setDoc(refAvisos(), { tokens: { [miToken]: deleteField() } }, { merge: true });
+      try { await deleteToken(getMessaging(app)); } catch (e) {}
+      localStorage.removeItem("senda-fcm");
+    }
+  } catch (e) {}
+  await signOut(auth);
+};
 
 onAuthStateChanged(auth, (u) => {
   document.documentElement.classList.remove("auth-pendiente");

@@ -713,11 +713,13 @@ const dia=(k,crear)=>{const m=S.meses[mesDe(k)]||(S.meses[mesDe(k)]={dias:{}});m
 
 function guardarLocal(){if(window.SENDA_WEB)return;try{localStorage.setItem("ritmo-v1",JSON.stringify(S))}catch(e){}}
 let tSave;
-function marcar(doc){dirty.add(doc);guardarLocal();clearTimeout(tSave);tSave=setTimeout(flush,500)}
+function marcar(doc){dirty.add(doc);if(doc.startsWith("mes-"))asegurarMes(doc.slice(4)+"-01");guardarLocal();clearTimeout(tSave);tSave=setTimeout(flush,500)}
 async function flush(){
   if(!db)return;
   for(const k of [...dirty]){
-    if(writing.has(k))continue;
+    // No se guarda un documento hasta haber recibido su versión de la cuenta:
+    // así un cambio hecho mientras carga no borra lo que ya había.
+    if(writing.has(k)||!recibido.has(k))continue;
     dirty.delete(k);writing.add(k);
     const body=k==="metas"?S.metas:k==="semanas"?S.semanas:k==="notas"?S.notas:k==="ajustes"?S.ajustes:S.meses[k];
     try{await base.doc(k).set(JSON.parse(JSON.stringify(body)));setSync("Guardado")}
@@ -728,12 +730,24 @@ async function flush(){
 }
 function setSync(t){$("sync").textContent=t}
 
+const recibido=new Set();
+const porId=(rem,loc)=>{const m=new Map((rem||[]).map(x=>[x.id,x]));(loc||[]).forEach(x=>m.set(x.id,x));return [...m.values()]};
+// Junta lo que llegó de la cuenta con lo que se cambió antes de que llegara.
+function mezclar(k,v){
+  if(k==="metas"||k==="notas"){const r=v&&Array.isArray(v.items)?v:{items:[]};S[k]={...r,items:porId(r.items,S[k].items)}}
+  else if(k==="semanas"){const r=v&&v.w?v:{w:{}};S.semanas={...r,w:{...r.w,...S.semanas.w}}}
+  else if(k==="ajustes"){S.ajustes={...(v||{}),...S.ajustes};armarCats();llenarSelects();renderAjCats();pintarCuenta()}
+  else{const r=v&&v.dias?v:{dias:{}},l=(S.meses[k]&&S.meses[k].dias)||{},d={...r.dias};
+    for(const [dk,dv] of Object.entries(l)){const rd=d[dk]||{p:[],a:[]};d[dk]={...rd,p:porId(rd.p,dv.p),a:porId(rd.a,dv.a)}}
+    S.meses[k]={...r,dias:d}}
+}
 function suscribir(k){
   if(!db||loaded.has(k))return;loaded.add(k);
   base.doc(k).onSnapshot(s=>{
-    if(dirty.has(k)||writing.has(k))return;
     const d=s.exists?s.data():null;
     const v=d?JSON.parse(JSON.stringify(d)):null;
+    if(!recibido.has(k)&&(!s.metadata.fromCache||s.exists)){recibido.add(k);if(dirty.has(k)){mezclar(k,v);render();clearTimeout(tSave);tSave=setTimeout(flush,300);return}}
+    if(dirty.has(k)||writing.has(k))return;
     if(k==="metas")S.metas=v&&Array.isArray(v.items)?v:{items:[]};
     else if(k==="semanas"){S.semanas=v&&v.w?v:{w:{}};if(!s.metadata.fromCache)semListo=true}
     else if(k==="notas")S.notas=v&&Array.isArray(v.items)?v:{items:[]};
