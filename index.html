@@ -408,6 +408,9 @@ button.ajcta{width:100%;border:0;color:var(--ink);font:inherit;text-align:left;c
 .cfs h2{font-size:19px;margin:0}.cfs #cfTx{color:var(--mute);overflow-wrap:anywhere}
 .cfs .grid2{margin-top:8px}
 #cfSi{background:var(--warnink);color:var(--card)}
+a.ajit{text-decoration:none}
+.ajit.ajborrar{font-weight:600;font-size:14px;min-height:44px}
+#brBtn{background:var(--warnink);color:var(--card)}#brBtn:disabled{opacity:.45}
 </style>
 <script>try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}</script>
 </head>
@@ -453,6 +456,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
     </form>
     <div class="links"><button type="button" id="lgCambiar">Crear cuenta nueva</button><button type="button" id="lgOlvido">¿Olvidaste tu contraseña?</button></div>
     <p id="lgErr" role="alert"></p>
+    <p class="mute" style="margin:0;font-size:14px;text-align:center">Al entrar aceptas el <a href="privacidad.html" class="link">aviso de privacidad</a>.</p>
   </div>
 </div>
 <header class="hero">
@@ -620,7 +624,12 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
    <button type="button" class="ajit" data-ir="fotos"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg></span><span class="t">Fotos</span><span class="v" id="ajFotosV"></span><span class="chev" aria-hidden="true">›</span></button>
    <button type="button" class="ajit" data-ir="imp"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></span><span class="t">Importar respaldo</span><span class="chev" aria-hidden="true">›</span></button>
   </div>
-  <div class="ajgr"><button type="button" class="ajit salir" id="ajSalir">Cerrar sesión</button></div>
+  <p class="ajg">Cuenta</p>
+  <div class="ajgr">
+   <a class="ajit" href="privacidad.html"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span class="t">Privacidad</span><span class="chev" aria-hidden="true">›</span></a>
+   <button type="button" class="ajit" data-ir="comentar"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span class="t">Enviar comentarios</span><span class="chev" aria-hidden="true">›</span></button>
+  </div>
+  <div class="ajgr"><button type="button" class="ajit salir" id="ajSalir">Cerrar sesión</button><button type="button" class="ajit salir ajborrar" data-ir="borrar">Borrar mi cuenta</button></div>
   <p class="firma">Developed by Mike Pacheco &amp; Claude</p>
  </div>
  <div class="ajp" data-pag="nombre"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Tu nombre</h2></div>
@@ -636,6 +645,22 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <p class="ajg" id="fotTit">Borrar fotos de notas hechas</p>
   <div class="ajgr" id="ajFotos" role="radiogroup" aria-labelledby="fotTit"></div>
   <p class="ajnota">Cuenta desde el día que marcas la nota como hecha. La nota, su texto y sus fechas se quedan; solo se borran las fotos, para ahorrar espacio. Las notas pendientes nunca pierden sus fotos.</p>
+ </div>
+ <div class="ajp" data-pag="comentar"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Enviar comentarios</h2></div>
+  <form class="ajgr ajpad" id="fCom"><label for="comTx" style="font-weight:700">¿Qué te gustaría mejorar, o qué falló?</label>
+   <textarea id="comTx" maxlength="1000" rows="5" placeholder="Cuéntanos con calma; lo leemos todo."></textarea>
+   <button class="btn" id="comBtn">Enviar</button>
+   <p class="mute" id="comEstado" role="status" style="margin:0"></p>
+  </form>
+ </div>
+ <div class="ajp" data-pag="borrar"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Borrar mi cuenta</h2></div>
+  <form class="ajgr ajpad" id="fBorrar">
+   <p style="margin:0">Se borran <b>para siempre</b> tus metas, objetivos, pendientes, actividades, notas, fotos, avisos y comentarios, y tu cuenta. No se puede deshacer.</p>
+   <label for="brTx" class="mute" style="font-size:14px">Para confirmar, escribe <b>BORRAR</b></label>
+   <input type="text" id="brTx" autocomplete="off" autocapitalize="characters">
+   <button class="btn" id="brBtn" disabled>Borrar mi cuenta</button>
+   <p class="mute" id="brEstado" role="status" style="margin:0"></p>
+  </form>
  </div>
  <div class="ajp" data-pag="tema"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Tema</h2></div>
   <div class="temas" id="ajTemas" role="radiogroup" aria-label="Tema"></div>

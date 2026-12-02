@@ -1,10 +1,10 @@
-# Publica la función de avisos en Firebase cuando cambia la carpeta functions/.
+# Publica las funciones y las reglas de Firestore y Storage cuando cambian.
 # Necesita el secreto FIREBASE_SERVICE_ACCOUNT (la llave JSON de una cuenta de servicio).
 name: Publicar funciones
 on:
   push:
     branches: [main]
-    paths: ["functions/**", "firebase.json", ".github/workflows/funciones.yml"]
+    paths: ["functions/**", "firebase.json", "firestore.rules", "storage.rules", ".github/workflows/funciones.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,4 +25,4 @@ jobs:
           if [ -z "$SA" ]; then echo "Falta el secreto FIREBASE_SERVICE_ACCOUNT"; exit 1; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
-      - run: npx --yes firebase-tools@15 deploy --only functions --project senda-d46c5 --force --non-interactive
+      - run: npx --yes firebase-tools@15 deploy --only functions,firestore:rules,storage --project senda-d46c5 --force --non-interactive

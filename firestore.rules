@@ -6,6 +6,13 @@ service cloud.firestore {
     match /data/users/{uid}/{documento} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // Comentarios: cualquiera con sesión puede enviar uno a su nombre; nadie los lee desde la app.
+    match /comentarios/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() <= 1000;
+    }
     // Todo lo demás queda cerrado.
   }
 }

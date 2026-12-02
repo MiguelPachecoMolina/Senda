@@ -1,6 +1,7 @@
 // Avisos de Senda. Corre cada hora en punto y, para cada persona, revisa si en su
 // zona horaria le toca algún aviso. Máximo un mensaje por tipo y por día.
 const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
 const admin = require("firebase-admin");
 const { armarAvisos } = require("./avisos");
@@ -89,3 +90,17 @@ async function fotosHuerfanas(col) {
   }
   if (n) logger.info(`Fotos huérfanas borradas para ${col.id}: ${n}`);
 }
+
+// Borra la cuenta de quien la llama: sus datos, fotos, comentarios y su usuario.
+exports.borrarCuenta = onCall({ region: "us-central1", timeoutSeconds: 120 }, async (req) => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Inicia sesión para borrar tu cuenta.");
+  const uid = req.auth.uid;
+  const db = admin.firestore();
+  await db.recursiveDelete(db.collection(`data/users/${uid}`));
+  await admin.storage().bucket().deleteFiles({ prefix: `usuarios/${uid}/` });
+  const coms = await db.collection("comentarios").where("uid", "==", uid).get();
+  await Promise.all(coms.docs.map((d) => d.ref.delete()));
+  await admin.auth().deleteUser(uid);
+  logger.info("Cuenta borrada", uid);
+  return { ok: true };
+});
