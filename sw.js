@@ -1,6 +1,6 @@
 // Service worker de Senda: guarda los archivos de la app para que abra sin internet.
 // Los datos no pasan por aquí: Firestore los guarda en su propia caché (IndexedDB).
-const VERSION = "senda-v7";
+const VERSION = "senda-v8";
 const ARCHIVOS = ["./", "index.html", "js/plataforma.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/badge-96.png", "icons/apple-touch-icon.png"];
 
@@ -17,7 +17,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // cache:"no-cache" pide al servidor confirmar si hay versión nueva (GitHub Pages guarda 10 min).
+    fetch(e.request.mode === "navigate" ? url.href : e.request, { cache: "no-cache" })
       .then((r) => { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copia)); return r; })
       .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html")))
   );
