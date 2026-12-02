@@ -360,6 +360,10 @@ section.view.entra-i{animation:s-izq .24s cubic-bezier(.2,.8,.3,1)}
 /* ---- Ajustes ---- */
 #ovAj .sheet{background:var(--bg);gap:0;align-content:start}
 #ovNC{z-index:12}
+#lObj .obj{background:var(--bg);border:0;border-radius:16px;padding:12px;margin-bottom:10px}
+.nuevoObj{width:100%;min-height:48px;border:2px dashed var(--edge);border-radius:16px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;margin-top:2px}
+.nuevoObj:hover{background:var(--bg)}
+#oNs .chip{min-width:44px;justify-content:center}
 .ajp{display:none}.ajp.on{display:block}
 .ajnav{display:flex;align-items:center;gap:8px;margin:0 0 14px}.ajnav h2{flex:1;font-size:20px;margin:0}
 .ajb{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:22px;line-height:1;flex:none;padding:0}
@@ -529,13 +533,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
     <div class="card">
       <div class="head"><h2>Objetivos de la semana</h2></div>
       <div id="lObj"></div>
-      <details style="margin-top:10px"><summary>Nuevo objetivo</summary>
-        <form id="fObj" style="display:grid;gap:8px;margin-top:8px">
-          <input type="text" id="oTx" placeholder="Ej. Ir al gym 4 veces" maxlength="120" aria-label="Objetivo">
-          <div class="grid2"><select id="oCat" aria-label="Se cuenta con"></select><input type="number" id="oN" min="1" max="7" value="3" inputmode="numeric" aria-label="Días a la semana"></div>
-          <p class="mute" style="margin:0">Con una categoría, se cuenta solo: cada día que registres esa actividad suma 1. Con «Manual», tú sumas.</p>
-          <button class="btn">Agregar objetivo</button>
-        </form></details>
+      <button type="button" class="nuevoObj" data-abrir="obj">+ Nuevo objetivo</button>
     </div>
     <div class="card"><h2 style="margin-bottom:10px">Tiempo por categoría</h2><div class="bars" id="catBars"></div></div>
     <div class="card"><h2 style="margin-bottom:10px">Rachas por categoría</h2><div class="bars" id="catRachas"></div></div>
@@ -602,6 +600,18 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <input type="text" id="ncNom" maxlength="24" placeholder="Ej. Música, Lectura, Idiomas" aria-label="Nombre de la categoría">
   <p class="mute" style="margin:0">Para editar o quitar categorías, ve a Ajustes (el engrane).</p>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button type="button" class="ghost" id="ncNo">Cancelar</button><button class="btn">Agregar</button></div>
+</form></div>
+<div class="ov" id="ovObj"><form class="sheet" id="fObj" role="dialog" aria-modal="true" aria-labelledby="oTit">
+  <div class="head" style="margin:0"><h2 id="oTit">Nuevo objetivo</h2><button type="button" class="icon" id="oCerrar" aria-label="Cerrar">×</button></div>
+  <label><div class="lab" style="margin-bottom:4px">¿Qué quieres lograr?</div><input type="text" id="oTx" placeholder="Ej. Ir al gym 4 veces" maxlength="120"></label>
+  <div class="lab">Categoría</div>
+  <div class="chips" id="oCats" style="margin:0" role="radiogroup" aria-label="Categoría"></div>
+  <input type="hidden" id="oCat" value="gym">
+  <div class="lab">¿Cuántas veces esta semana?</div>
+  <div class="chips" id="oNs" style="margin:0" role="radiogroup" aria-label="Veces a la semana"></div>
+  <input type="hidden" id="oN" value="7">
+  <p class="mute" style="margin:0">Con una categoría, se cuenta solo: cada día que registres esa actividad suma 1. Con «Manual», tú sumas.</p>
+  <button class="btn">Agregar objetivo</button>
 </form></div>
 <div class="ov" id="ovConf"><div class="sheet cfs" role="alertdialog" aria-modal="true" aria-labelledby="cfTit" aria-describedby="cfTx">
   <h2 id="cfTit">¿Borrar este objetivo?</h2>
@@ -1168,9 +1178,9 @@ const cerrarNC=()=>{$("ovNC").classList.remove("on");ncDestino=null};
 $("ncNo").onclick=cerrarNC;$("ovNC").addEventListener("click",e=>{if(e.target.id==="ovNC")cerrarNC()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ncDestino)cerrarNC()});
 $("fNC").onsubmit=e=>{e.preventDefault();const d=ncDestino,id=crearCat($("ncNom").value);if(!id){$("ncNom").focus();return}
-  if(d==="act"){aCat=id;renderHoy()}else if(d&&$(d)){$(d).value=id;$(d).dataset.prev=id}
+  if(d==="act"){aCat=id;renderHoy()}else if(d==="oCat"){$("oCat").value=id;renderOCats()}else if(d&&$(d)){$(d).value=id;$(d).dataset.prev=id}
   cerrarNC();toast("Categoría agregada",null)};
-document.addEventListener("change",e=>{const el=e.target;if(!el||!["pCat","oCat","mCat"].includes(el.id))return;
+document.addEventListener("change",e=>{const el=e.target;if(!el||!["pCat","mCat"].includes(el.id))return;
   if(el.value==="__nueva"){el.value=el.dataset.prev||"";abrirNC(el.id)}else el.dataset.prev=el.value});
 $("ajBtn").onclick=()=>{catEd="";aplicarAp();renderAjCats();pintarCuenta();$("ovAj").classList.add("on");ajIr("main")};
 const cerrarAj=()=>{$("ovAj").classList.remove("on");$("ajBtn").focus()};
@@ -1230,13 +1240,21 @@ $("undo").onclick=()=>{if(undoFn)undoFn();undoFn=null;$("toast").classList.remov
 const opts=(incl)=>CATS.map(c=>`<option value="${esc(c[0])}">${esc(c[1])}</option>`).join("")+(incl?'<option value="manual">Manual</option>':"")+'<option value="__nueva">+ Nueva categoría…</option>';
 function llenarSelects(){
   const pon=(id,incl,def)=>{const el=$(id),v=el.value;el.innerHTML=opts(incl);const ok=[...el.options].map(o=>o.value);el.value=ok.includes(v)&&v!=="__nueva"?v:ok.includes(def)?def:ok[0]||"";el.dataset.prev=el.value};
-  pon("pCat",false,"deberes");pon("oCat",true,"gym");pon("mCat",false,"cursos");
+  pon("pCat",false,"deberes");pon("mCat",false,"cursos");
 }
 llenarSelects();
 
 $("fPend").onsubmit=e=>{e.preventDefault();const t=$("pTx").value.trim();if(!t)return;dia(sel,true).p.push({id:uid(),t,c:$("pCat").value,done:false});$("pTx").value="";marcar(mesDe(sel));render();$("pTx").focus()};
 $("fAct").onsubmit=e=>{e.preventDefault();const t=$("aTx").value.trim(),min=Math.max(0,Math.min(900,parseInt($("aMin").value)||0));const n=new Date();dia(sel,true).a.push({id:uid(),c:aCat,t,min,h:sel===hoy()?pad(n.getHours())+":"+pad(n.getMinutes()):""});$("aTx").value="";$("aMin").value="";marcar(mesDe(sel));render();if(sel===hoy()){pingHoy=true;vibrar();drawScene()}};
-$("fObj").onsubmit=e=>{e.preventDefault();const t=$("oTx").value.trim();if(!t)return;(S.semanas.w[semSel]=S.semanas.w[semSel]||[]).push({id:uid(),t,c:$("oCat").value,n:Math.max(1,Math.min(7,parseInt($("oN").value)||1)),m:0});$("oTx").value="";marcar("semanas");render()};
+function renderOCats(){const v=$("oCat").value,ch=(id,n,col)=>`<button type="button" class="chip${v===id?" on":""}" role="radio" aria-checked="${v===id}" data-ocat="${esc(id)}">${col?`<span class="dot" style="background:${col}"></span>`:""}${esc(n)}</button>`;
+  $("oCats").innerHTML=CATS.map(c=>ch(c[0],c[1],c[2])).join("")+ch("manual","Manual")+'<button type="button" class="chip" data-ocat="__nueva">+ Nueva</button>';
+  const n=+$("oN").value;$("oNs").innerHTML=[1,2,3,4,5,6,7].map(i=>`<button type="button" class="chip${i===n?" on":""}" role="radio" aria-checked="${i===n}" data-on="${i}">${i}</button>`).join("")}
+function abrirObj(){$("oTx").value="";const ok=CATS.map(c=>c[0]).concat("manual");if(!ok.includes($("oCat").value))$("oCat").value=ok.includes("gym")?"gym":ok[0];$("oN").value="7";renderOCats();$("ovObj").classList.add("on");if(matchMedia("(hover:hover) and (pointer:fine)").matches)setTimeout(()=>$("oTx").focus(),30)}
+const cerrarObj=()=>$("ovObj").classList.remove("on");
+$("oCerrar").onclick=cerrarObj;
+$("ovObj").addEventListener("click",e=>{if(e.target.id==="ovObj"){cerrarObj();return}const c=e.target.closest("[data-ocat]");if(c){if(c.dataset.ocat==="__nueva")abrirNC("oCat");else{$("oCat").value=c.dataset.ocat;renderOCats()}return}const n=e.target.closest("[data-on]");if(n){$("oN").value=n.dataset.on;renderOCats()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ovObj").classList.contains("on")&&!$("ovNC").classList.contains("on"))cerrarObj()});
+$("fObj").onsubmit=e=>{e.preventDefault();const t=$("oTx").value.trim();if(!t){$("oTx").focus();return}(S.semanas.w[semSel]=S.semanas.w[semSel]||[]).push({id:uid(),t,c:$("oCat").value,n:Math.max(1,Math.min(7,parseInt($("oN").value)||1)),m:0});$("oTx").value="";cerrarObj();marcar("semanas");render()};
 $("fMeta").onsubmit=e=>{e.preventDefault();const t=$("mTx").value.trim();if(!t)return;S.metas.items.push({id:uid(),t,why:$("mWhy").value.trim(),c:$("mCat").value,f:$("mFecha").value||"",prog:0});$("mTx").value="";$("mWhy").value="";$("mFecha").value="";marcar("metas");render()};
 $("traer").onclick=()=>{const d=dia(sel,true);dia(add(sel,-1)).p.filter(p=>!p.done&&!d.p.some(q=>q.from===p.id)).forEach(p=>d.p.push({id:uid(),t:p.t,c:p.c,done:false,from:p.id}));marcar(mesDe(sel));render()};
 $("prevD").onclick=()=>{sel=add(sel,-1);asegurarMes(sel);asegurarMes(add(sel,-1));render()};
@@ -1270,7 +1288,7 @@ document.addEventListener("click",e=>{
   if(ds.ndel)return quitar(()=>S.notas.items,ds.ndel,"notas","Nota");
   if(ds.om){const o=(S.semanas.w[semSel]||[]).find(x=>x.id===ds.om);if(o){o.m=Math.max(0,Math.min(7,(o.m||0)+ +ds.d));marcar("semanas");render()}return}
   if(b.id==="irReg"){$("aTx").scrollIntoView({block:"center"});$("aTx").focus();return}
-  if(ds.abrir){if(ds.abrir==="nota")abrir();else{const f=$(ds.abrir==="meta"?"fMeta":"fObj");f.closest("details").open=true;f.querySelector("input").focus()}return}
+  if(ds.abrir){if(ds.abrir==="nota")abrir();else if(ds.abrir==="obj")abrirObj();else{const f=$("fMeta");f.closest("details").open=true;f.querySelector("input").focus()}return}
   if(b.id==="copiarObj"){S.semanas.w[semSel]=(S.semanas.w[add(semSel,-7)]||[]).map(o=>({...o,id:uid(),m:0}));marcar("semanas");render()}
 });
 document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.pm;if(!id)return;const m=S.metas.items.find(x=>x.id===id);if(m){const antes=+m.prog||0;m.prog=+e.target.value;if(m.prog>=100&&antes<100)celebrar=m.id;else if(m.prog<100&&celebrar===m.id)celebrar=null;e.target.nextElementSibling.textContent=m.prog+"%";marcar("metas")}});
