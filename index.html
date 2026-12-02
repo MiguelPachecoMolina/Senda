@@ -399,6 +399,13 @@ button.link{background:none;border:0;padding:0 4px;min-height:44px;cursor:pointe
 .tgl i{width:50px;height:30px;border-radius:99px;background:var(--edge);position:relative;flex:none;transition:background .2s}
 .tgl i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
 .tgl.on i{background:var(--g)}.tgl.on i::after{transform:translateX(20px)}
+.scw{padding:10px 0;border-top:1px solid var(--line)}.scw:first-child{border-top:0;padding-top:0}
+.sch{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sch b{flex:1;font-weight:700}.sch .n{font-weight:700;white-space:nowrap}
+.sct{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:360px}
+.sct i,.sclg i{height:28px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.sct i.y,.sclg i.y{background:var(--g);color:var(--on)}.sct i.x,.sclg i.x{background:var(--warnbg);color:var(--warnink)}
+.sct i.v,.sclg i.v{border:2px dashed var(--line)}.sct i.c{border:2px solid var(--acc)}
+.sclg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0}.sclg span{display:inline-flex;align-items:center;gap:6px}.sclg i{width:22px;height:22px}
 .borrarb{color:var(--warnink);border-color:var(--warnink);font-weight:700}
 .mrow+.mrow{border-top:1px solid var(--line)}
 .mrow .swt{display:flex;gap:12px;align-items:center;padding:10px 0}
@@ -599,7 +606,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
     </div>
     <div class="card"><h2 style="margin-bottom:10px">Tu semana en números</h2><div class="stats" id="stats"></div><div class="week" id="semBars"></div></div>
     <div class="card"><h2 style="margin-bottom:10px">Tiempo por categoría</h2><div class="bars" id="catBars"></div></div>
-    <div class="card"><h2 style="margin-bottom:10px">Rachas por categoría</h2><div class="bars" id="catRachas"></div></div>
+    <div class="card"><h2 style="margin-bottom:4px">Semanas cumplidas</h2><p class="mute" style="margin:0 0 10px">Semanas seguidas en que cumpliste todos tus objetivos de cada categoría.</p><div id="catRachas"></div></div>
     <details class="card como"><summary>¿Cómo funcionan los objetivos?</summary><ul>
       <li><b>Cada lunes empieza de cero.</b> Tus objetivos siguen, pero el contador vuelve a 0.</li>
       <li><b>Si no planeas la semana nueva,</b> se repiten solos los objetivos de la semana anterior.</li>
@@ -1052,8 +1059,21 @@ function renderSemana(){
   const por={};ks.forEach(k=>dia(k).a.forEach(x=>por[x.c]=(por[x.c]||0)+(+x.min||0)));
   const pm=Math.max(1,...Object.values(por));
   $("catBars").innerHTML=Object.keys(por).length?CATS.filter(c=>por[c[0]]!==undefined).map(c=>`<div class="bar"><span>${c[1]}</span><div class="tr"><div style="width:${por[c[0]]/pm*100}%;background:var(--g)"></div></div><span class="n">${fmtMin(por[c[0]])}</span></div>`).join(""):`<p class="empty">Registra actividades con minutos para ver en qué se va tu tiempo.</p>`;
-  $("catRachas").innerHTML=CATS.filter(c=>c[0]!=="otro"&&c[0]!=="personal").map(c=>{const n=racha(k=>tieneCat(k,c[0]));return `<div class="bar"><span>${c[1]}</span><div class="tr"><div style="width:${Math.min(100,n/14*100)}%;background:var(--g)"></div></div><span class="n">${n} ${n===1?"día":"días"}</span></div>`}).join("");
+  renderSemCump();
 }
+// Semanas cumplidas: una semana cuenta si se cumplieron todos los objetivos de la categoría.
+// Las semanas sin objetivos de esa categoría se saltan; la semana en curso solo suma si ya se cumplió.
+function semCat(l,c){const os=(S.semanas.w[l]||[]).filter(o=>o.c===c);if(!os.length)return null;return os.every(o=>progObj(o,l)>=o.n)}
+function renderSemCump(){
+  const l0=lunes(hoy()),ws=Array.from({length:8},(_,i)=>add(l0,(i-7)*7));ws.forEach(l=>{asegurarMes(l);asegurarMes(add(l,6))});
+  const cs=[...new Set(ws.flatMap(l=>(S.semanas.w[l]||[]).map(o=>o.c)))];
+  const nomC=c=>c==="manual"?"Manual":CAT[c]?CAT[c].n:c,colC=c=>c==="manual"?"var(--edge)":CAT[c]?CAT[c].col:"#888";
+  $("catRachas").innerHTML=cs.length?cs.map(c=>{
+    let n=0;for(let i=0;i<52;i++){const l=add(l0,-7*i);if(db&&(!loaded.has(mesDe(l))||!loaded.has(mesDe(add(l,6))))){asegurarMes(l);asegurarMes(add(l,6));break}const e=semCat(l,c);if(e===null)continue;if(e)n++;else if(i>0)break}
+    const celdas=ws.map(l=>{const e=semCat(l,c),cur=l===l0,a=parse(l);const est=e===null?"sin objetivos":e?"cumplida":cur?"en curso":"no cumplida";
+      return `<i class="${e===null?"v":e?"y":cur?"c":"x"}" title="Semana del ${a.getDate()} ${MESES[a.getMonth()].slice(0,3)}: ${est}">${e?"✓":e===false&&!cur?"✗":""}</i>`}).join("");
+    return `<div class="scw"><div class="sch"><span class="dot" style="background:${colC(c)}"></span><b>${esc(nomC(c))}</b><span class="n">${n} semana${n===1?"":"s"} seguida${n===1?"":"s"}</span></div><div class="sct" role="img" aria-label="${esc(nomC(c))}: ${n} semanas seguidas cumplidas">${celdas}</div></div>`}).join("")+`<p class="mute sclg"><span><i class="y">✓</i> cumplida</span><span><i class="x">✗</i> no cumplida</span><span><i class="v"></i> sin objetivos</span><span>La última es esta semana</span></p>`
+  :`<p class="empty">Cuando te pongas objetivos, aquí verás cuántas semanas seguidas los cumples.</p>`}
 function metaInfo(m){const dl=m.f?Math.ceil((parse(m.f)-parse(hoy()))/864e5):null;return dl===null?"":dl>0?"faltan "+dl+" días":dl===0?"vence hoy":"venció hace "+(-dl)+" días"}
 function renderMetas(){
   const it=S.metas.items;
