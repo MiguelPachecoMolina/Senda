@@ -1,7 +1,7 @@
 {
   "name": "Senda",
   "short_name": "Senda",
-  "description": "Tus metas, hábitos, pendientes y plan semanal en un solo lugar.",
+  "description": "Tu día, tus entregas, tus objetivos y tus metas en un solo lugar.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
@@ -41,8 +41,8 @@
       ]
     },
     {
-      "name": "Nuevo pendiente",
-      "short_name": "Pendiente",
+      "name": "Agregar a mi lista de hoy",
+      "short_name": "Mi lista",
       "url": "./?ir=pendiente#hoy",
       "icons": [
         {
