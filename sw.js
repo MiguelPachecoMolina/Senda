@@ -1,6 +1,6 @@
 // Service worker de Senda: guarda los archivos de la app para que abra sin internet.
 // Los datos no pasan por aquí: Firestore los guarda en su propia caché (IndexedDB).
-const VERSION = "senda-v20";
+const VERSION = "senda-v21";
 const ARCHIVOS = ["./", "index.html", "js/plataforma.js", "manifest.webmanifest", "privacidad.html",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/badge-96.png", "icons/apple-touch-icon.png"];
 
