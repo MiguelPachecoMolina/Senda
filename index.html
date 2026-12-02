@@ -400,6 +400,9 @@ button.ajcta{width:100%;border:0;color:var(--ink);font:inherit;text-align:left;c
 .apw{position:relative}.apw input{padding-right:64px}.apw span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px}
 .apprev{background:var(--soft);border-radius:14px;padding:14px 16px;font:700 22px Sora,sans-serif;overflow-wrap:anywhere}
 .sp-l{margin:-4px 0 10px}
+.fborr{margin:6px 0 0;color:var(--mute);font-size:14px;font-style:italic}
+.ajop{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:52px;width:100%;border:0;background:none;color:var(--ink);font:600 15px "Nunito Sans",sans-serif;text-align:left;cursor:pointer}
+.ajop+.ajop{border-top:1px solid var(--line)}.ajop span{flex:1}.ajop b{color:var(--g);font-size:18px}
 </style>
 <script>try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}</script>
 </head>
@@ -609,6 +612,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <div class="ajgr">
    <button type="button" class="ajit" data-ir="cats"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span><span class="t">Categorías</span><span class="v" id="ajCatsV"></span><span class="chev" aria-hidden="true">›</span></button>
    <button type="button" class="ajit" data-ir="avisos"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></span><span class="t">Avisos</span><span class="v" id="avResumen"></span><span class="chev" aria-hidden="true">›</span></button>
+   <button type="button" class="ajit" data-ir="fotos"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg></span><span class="t">Fotos</span><span class="v" id="ajFotosV"></span><span class="chev" aria-hidden="true">›</span></button>
    <button type="button" class="ajit" data-ir="imp"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></span><span class="t">Importar respaldo</span><span class="chev" aria-hidden="true">›</span></button>
   </div>
   <div class="ajgr"><button type="button" class="ajit salir" id="ajSalir">Cerrar sesión</button></div>
@@ -622,6 +626,11 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
    <div class="apprev" id="apPrev"></div>
    <button class="btn">Guardar</button>
   </form>
+ </div>
+ <div class="ajp" data-pag="fotos"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Fotos</h2></div>
+  <p class="ajg" id="fotTit">Borrar fotos de notas hechas</p>
+  <div class="ajgr" id="ajFotos" role="radiogroup" aria-labelledby="fotTit"></div>
+  <p class="ajnota">Cuenta desde el día que marcas la nota como hecha. La nota, su texto y sus fechas se quedan; solo se borran las fotos, para ahorrar espacio. Las notas pendientes nunca pierden sus fotos.</p>
  </div>
  <div class="ajp" data-pag="tema"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Tema</h2></div>
   <div class="temas" id="ajTemas" role="radiogroup" aria-label="Tema"></div>
@@ -776,7 +785,11 @@ const vacio=(kind,t,p,btn)=>`<div class="vacio">${vacioSVG(kind)}<b style="font:
 const TITULOS={hoy:"Hoy",pendientes:"Pendientes",semana:"Plan semanal",historial:"Historial",metas:"Metas"};
 const apodo=()=>String((S.ajustes&&S.ajustes.apodo)||"").trim().slice(0,14);
 const saludo=a=>({manana:"Buenos días",tarde:"Buenas tardes",noche:"Buenas noches"})[franja()]+(a?", "+a:"");
-function pintarCuenta(){const el=$("ajNom");if(!el)return;const a=apodo(),def=el.dataset.def||"Tu cuenta",n=a||def;el.textContent=n;$("ajAv").textContent=(n.trim()[0]||"S").toUpperCase()}
+const FOTOS_OP=[[0,"Nunca"],[30,"Después de 1 mes"],[90,"Después de 3 meses"],[180,"Después de 6 meses"]];
+function pintarFotos(){if(!$("ajFotos"))return;const v=+(S.ajustes&&S.ajustes.fotosDias)||0;
+  $("ajFotos").innerHTML=FOTOS_OP.map(([d,n])=>`<button type="button" class="ajop" role="radio" aria-checked="${v===d}" data-fotosd="${d}"><span>${n}</span>${v===d?"<b>✓</b>":""}</button>`).join("");
+  $("ajFotosV").textContent=v?({30:"1 mes",90:"3 meses",180:"6 meses"})[v]||v+" días":"No borrar"}
+function pintarCuenta(){pintarFotos();const el=$("ajNom");if(!el)return;const a=apodo(),def=el.dataset.def||"Tu cuenta",n=a||def;el.textContent=n;$("ajAv").textContent=(n.trim()[0]||"S").toUpperCase()}
 window.__pintarCuenta=pintarCuenta;
 function setHeader(){
   const h=hoy(),hr=new Date().getHours();
@@ -873,7 +886,7 @@ function grupo(n){if(!n.ent)return "Sin fecha";const d=venc(n),l=lunes(hoy());if
 const GRUPOS=["Vencidos","Esta semana","La próxima semana","Más adelante","Sin fecha"];
 let abiertas=new Set();
 function notaHTML(n){const d=venc(n);const badge=n.ent?dtH(n.ent,!n.done&&d!==null&&d<=1?"warn":""):`<span class="dt no"><span>Sin<br>fecha</span></span>`;return `<div class="nota${n.done?" done":""}"><div class="nrow"><div class="nleft">${badge}<button class="wrapchk" data-ntog="${n.id}" aria-label="Marcar hecha"><span class="chk">${n.done?"✓":""}</span></button></div><div class="nmain"><div class="row" style="gap:6px"><span class="pill">${esc(n.tema||"Sin tema")}</span>${d!==null?`<span class="pill${d<=1?" warn":""}">${vtxt(d)}</span>`:""}</div>${n.sub?`<h3 style="overflow-wrap:anywhere">${esc(n.sub)}</h3>`:""}${(()=>{const fs=n.f||[],tx=n.t||"",largo=tx.length>160||tx.split("\n").length>3,muchas=fs.length>2,ab=abiertas.has(n.id),corto=!ab&&(largo||muchas),vis=corto?fs.slice(0,2):fs;
-  return (tx?`<div class="cuerpo${corto&&largo?" clamp":""}">${esc(tx)}</div>`:"")+(fs.length?`<div class="thumbs">${vis.map((id,i)=>`<button class="th" data-ver="${esc(id)}" aria-label="Ver foto ${i+1}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-foto="${esc(id)}" alt="" loading="lazy">${corto&&muchas&&i===1?`<span class="mas">+${fs.length-2}</span>`:""}</button>`).join("")}</div>`:"")+((largo||muchas)?`<button class="vermas" data-nexp="${n.id}" aria-expanded="${ab}">${ab?"Ver menos":"Ver todo"}${!ab&&fs.length?` · ${fs.length} foto${fs.length>1?"s":""}`:""}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ab?"M2 8l4-4 4 4":"M2 4l4 4 4-4"}"/></svg></button>`:"")})()}<div class="fechas">${n.reg?"Te la dejaron el "+fCorta(n.reg):""}${n.ent?" · Entrega "+fCorta(n.ent):""}${n.done&&n.hecha?" · Hecha el "+fCorta(n.hecha):""}</div></div><div class="nact"><button class="icon" data-ned="${n.id}" aria-label="Editar">✎</button><button class="icon" data-ndel="${n.id}" aria-label="Borrar">×</button></div></div></div>`}
+  return (tx?`<div class="cuerpo${corto&&largo?" clamp":""}">${esc(tx)}</div>`:"")+(fs.length?`<div class="thumbs">${vis.map((id,i)=>`<button class="th" data-ver="${esc(id)}" aria-label="Ver foto ${i+1}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-foto="${esc(id)}" alt="" loading="lazy">${corto&&muchas&&i===1?`<span class="mas">+${fs.length-2}</span>`:""}</button>`).join("")}</div>`:"")+((largo||muchas)?`<button class="vermas" data-nexp="${n.id}" aria-expanded="${ab}">${ab?"Ver menos":"Ver todo"}${!ab&&fs.length?` · ${fs.length} foto${fs.length>1?"s":""}`:""}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ab?"M2 8l4-4 4 4":"M2 4l4 4 4-4"}"/></svg></button>`:"")})()}${n.fb&&!(n.f||[]).length?`<p class="fborr">Fotos borradas para ahorrar espacio</p>`:""}<div class="fechas">${n.reg?"Te la dejaron el "+fCorta(n.reg):""}${n.ent?" · Entrega "+fCorta(n.ent):""}${n.done&&n.hecha?" · Hecha el "+fCorta(n.hecha):""}</div></div><div class="nact"><button class="icon" data-ned="${n.id}" aria-label="Editar">✎</button><button class="icon" data-ndel="${n.id}" aria-label="Borrar">×</button></div></div></div>`}
 function renderNotas(){
   const it=S.notas.items,q=$("nBus").value.trim().toLowerCase();
   $("nFil").innerHTML=["Todas",...temas(),"Hechas"].map(t=>`<button class="chip${t===nFil?" on":""}" data-nf="${esc(t)}">${esc(t)}</button>`).join("");
@@ -1117,6 +1130,7 @@ const cerrarAj=()=>{$("ovAj").classList.remove("on");$("ajBtn").focus()};
 $("ajCerrar").onclick=cerrarAj;
 $("ovAj").addEventListener("click",e=>{if(e.target.id==="ovAj")cerrarAj();const t=e.target.closest("[data-tema-set]");if(t){ap.tema=t.dataset.temaSet;aplicarAp()}const m=e.target.closest("[data-modo-set]");if(m){ap.modo=m.dataset.modoSet;aplicarAp()}
   const ir=e.target.closest("[data-ir]");if(ir){ajIr(ir.dataset.ir);return}
+  const fd=e.target.closest("[data-fotosd]");if(fd){const d=+fd.dataset.fotosd;if(d)S.ajustes.fotosDias=d;else delete S.ajustes.fotosDias;marcar("ajustes");pintarFotos();return}
   const ce=e.target.closest("[data-catedit]");if(ce){catEd=ce.dataset.catedit;renderAjCats();if(catEd)setTimeout(()=>{const i=$("catNom");if(i){i.focus();i.select()}},20);return}
   const cd=e.target.closest("[data-catdel]");if(cd&&CATS.length>1){const id=cd.dataset.catdel;catEd="";editarCats(cs=>{const c=cs.find(x=>x.id===id);if(c)c.off=true})}
   const cr=e.target.closest("[data-catres]");if(cr){const id=cr.dataset.catres;editarCats(cs=>{const c=cs.find(x=>x.id===id);if(c)c.off=false})}});

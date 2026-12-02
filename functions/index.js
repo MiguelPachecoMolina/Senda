@@ -4,6 +4,7 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { logger } = require("firebase-functions");
 const admin = require("firebase-admin");
 const { armarAvisos } = require("./avisos");
+const { fotosViejas } = require("./limpieza");
 
 admin.initializeApp();
 
@@ -13,8 +14,11 @@ exports.avisos = onSchedule(
     const db = admin.firestore();
     // Cada persona tiene su colección en data/users/{uid}.
     const personas = await db.doc("data/users").listCollections();
+    // Una vez al día (9:00 UTC, de madrugada en México) se limpian las fotos viejas.
+    const limpiar = new Date().getUTCHours() === 9;
     for (const col of personas) {
       try { await revisar(db, col); } catch (e) { logger.error("Error con " + col.id, e); }
+      if (limpiar) { try { await limpiarFotos(db, col); } catch (e) { logger.error("Limpieza " + col.id, e); } }
     }
   }
 );
@@ -46,4 +50,22 @@ async function revisar(db, col) {
   for (const [k, v] of Object.entries(marcas)) upd.push(k, v);
   for (const t of malos) upd.push(new admin.firestore.FieldPath("tokens", t), admin.firestore.FieldValue.delete());
   if (upd.length) await refAv.update(...upd);
+}
+
+// Borra las fotos de notas hechas hace más de N días (si la persona lo eligió en Ajustes).
+async function limpiarFotos(db, col) {
+  const dias = +(((await col.doc("ajustes").get()).data() || {}).fotosDias) || 0;
+  if (!dias) return;
+  const ref = col.doc("notas");
+  await db.runTransaction(async (tx) => {
+    const notas = (await tx.get(ref)).data();
+    const { items, borrar } = fotosViejas(notas, dias, new Date());
+    if (!borrar.length) return;
+    const bucket = admin.storage().bucket();
+    for (const id of borrar) {
+      await bucket.file(`usuarios/${col.id}/fotos/${id}`).delete({ ignoreNotFound: true });
+    }
+    tx.update(ref, { items });
+    logger.info(`Fotos borradas para ${col.id}: ${borrar.length}`);
+  });
 }
