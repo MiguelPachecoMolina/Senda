@@ -1,6 +1,6 @@
 // Service worker de Senda: guarda los archivos de la app para que abra sin internet.
 // Los datos no pasan por aquí: Firestore los guarda en su propia caché (IndexedDB).
-const VERSION = "senda-v14";
+const VERSION = "senda-v15";
 const ARCHIVOS = ["./", "index.html", "js/plataforma.js", "manifest.webmanifest", "privacidad.html",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/badge-96.png", "icons/apple-touch-icon.png"];
 
@@ -9,13 +9,14 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
-    .then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+    .then((ks) => Promise.all(ks.filter((k) => k.startsWith("senda-v") && k !== VERSION) /* no toca la caché de /anterior/ */.map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 // Primero la red (para recibir versiones nuevas); si no hay conexión, lo guardado.
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (url.pathname.includes("/anterior/")) return; // la copia de respaldo tiene su propio service worker
   e.respondWith(
     // cache:"no-cache" pide al servidor confirmar si hay versión nueva (GitHub Pages guarda 10 min).
     fetch(e.request.mode === "navigate" ? url.href : e.request, { cache: "no-cache" })
