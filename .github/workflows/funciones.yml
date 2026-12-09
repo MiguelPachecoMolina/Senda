@@ -4,7 +4,7 @@ name: Publicar funciones
 on:
   push:
     branches: [main]
-    paths: ["functions/**", "firebase.json", "firestore.rules", "storage.rules", ".github/workflows/funciones.yml"]
+    paths: ["functions/**", "js/recordatorios.js", "firebase.json", "firestore.rules", "storage.rules", ".github/workflows/funciones.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,11 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+        working-directory: functions
+      - name: La lógica de recordatorios es la misma en la app y en el servidor
+        run: cmp js/recordatorios.js functions/recordatorios.js
+      - name: Pruebas de los avisos
+        run: npm test
         working-directory: functions
       - name: Credenciales
         env:
