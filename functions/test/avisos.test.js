@@ -144,3 +144,25 @@ test("datos raros no rompen nada", async () => {
   const r = await armarAvisos({ tz: "Zona/Inventada", manana: false }, utc("2026-12-10T02:00:00Z"), leerDe(docs));
   assert.strictEqual(r.mensajes.length, 0);
 });
+
+test("3 mañanas antes: tres avisos a las 8 AM, sin repetir el día con «un día antes»", () => {
+  const solo = Rec.fijas([{ k: "m3" }], "2026-12-12").map((o) => o.d + " " + o.h);
+  assert.deepStrictEqual(solo, ["2026-12-09 08:00", "2026-12-10 08:00", "2026-12-11 08:00"]);
+  const con = Rec.fijas([{ k: "m3" }, { k: "d1" }], "2026-12-12").map((o) => o.k + " " + o.d + " " + o.h);
+  assert.deepStrictEqual(con, ["m3 2026-12-09 08:00", "m3 2026-12-10 08:00", "d1 2026-12-11 20:00"]);
+  // Los que ya pasaron no cuentan: el 10 a las 9 AM solo falta uno.
+  assert.strictEqual(Rec.proximos([{ k: "m3" }], "2026-12-12", "2026-12-10", "09:00").length, 1);
+});
+
+test("3 mañanas antes: cada mañana sale una vez", async () => {
+  const docs = { notas: { items: [{ id: "t1", sub: "Examen", ent: "2026-12-12", rec: [{ k: "m3" }], done: false }] } };
+  const av = { tz: MX, manana: false };
+  let env = {};
+  const salen = [];
+  for (const t of ["2026-12-09T14:00:00Z", "2026-12-09T14:15:00Z", "2026-12-10T14:00:00Z", "2026-12-11T14:00:00Z", "2026-12-12T14:00:00Z"]) {
+    const r = await armarAvisos({ ...av, env }, utc(t), leerDe(docs));
+    salen.push(r.mensajes.length);
+    for (const [k, v] of Object.entries(r.marcas)) if (k.startsWith("env.")) env[k.slice(4)] = v;
+  }
+  assert.deepStrictEqual(salen, [1, 0, 1, 1, 0]);
+});

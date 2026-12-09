@@ -1320,13 +1320,13 @@ $("nEnt").onchange=()=>{nElegir=true;renderFechas()};
 // Una tarea guarda hasta 3 en «rec». Con fecha límite: relativos a ella (m3, d1, d0) o de día
 // y hora fijos (otra). Sin fecha: hoy a una hora, mañana 8 AM o cada día a una hora (diario).
 const hora12=h=>{const[a,b]=h.split(":").map(Number);const x=a%12||12;return x+(b?":"+pad(b):"")+(a<12?" AM":" PM")};
-const REC_F=[["m3","3 mañanas antes"],["d1","Un día antes, 8 PM"],["d0","Ese día, 8 AM"]],REC_S=[["hoy","Hoy a las…"],["man","Mañana, 8 AM"],["diario","Cada día hasta que lo hagas"]];
+const REC_F=[["m3","3 mañanas antes, 8 AM"],["d1","Un día antes, 8 PM"],["d0","Ese día, 8 AM"]],REC_S=[["hoy","Hoy a las…"],["man","Mañana, 8 AM"],["diario","Cada día hasta que lo hagas"]];
 const HORAS_HOY=["09:00","13:00","18:00","20:00"],HORAS_DIA=["08:00","09:00","13:00","20:00"];
 let rSel=[],rTocado=false,rModo=null,rOtra=false,rHoraOtra={};
 const recDef=()=>Array.isArray(S.ajustes.recDef)?S.ajustes.recDef.filter(k=>Rec.REL[k]):["d1","d0"];
 const ahoraM=()=>Rec.mins(hoy(),ahoraHM());
 const futuro=(d,h)=>Rec.mins(d,h)>ahoraM();
-const relFuturo=(k,ent)=>futuro(Rec.sumar(ent,Rec.REL[k][0]),Rec.REL[k][1]);
+const relFuturo=(k,ent)=>Rec.fijas([{k}],ent).some(o=>futuro(o.d,o.h));
 function fOc(o){const h=hoy(),d=parse(o.d),cerca=Rec.mins(o.d,"00:00")-Rec.mins(h,"00:00")<7*1440;
   const dia=o.d===h?"hoy":o.d===add(h,1)?"mañana":DIAC[d.getDay()]+" "+d.getDate()+(cerca?"":" "+MESES[d.getMonth()].slice(0,3));return dia+", "+hora12(o.h)}
 const may=t=>t.replace(/^./,c=>c.toUpperCase());
