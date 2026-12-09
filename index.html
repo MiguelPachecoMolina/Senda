@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Senda</title>
 <meta name="description" content="Senda: tu día, tus entregas, tus objetivos y tus metas en un solo lugar.">
-<meta name="theme-color" content="#3a7410">
+<meta name="theme-color" content="#f3f5ef">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -541,7 +541,15 @@ html{--fh:Sora;--fb:"Nunito Sans"}
 .tema[data-tema=libreta]{background-image:radial-gradient(light-dark(#dccfb9,#3b3128) 1.1px,transparent 1.3px);background-size:12px 12px;border-radius:8px}
 .tema[data-tema=nube]{background:linear-gradient(160deg,light-dark(#fbe3ec,#2a1b3d),light-dark(#e9e3fb,#1a1730),light-dark(#dff1f5,#102429));border-radius:24px}
 </style>
-<script>try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}</script>
+<script>
+// Color de las barras del sistema (arriba y abajo en Android): el fondo del tema y modo activos.
+const TC={lima:["#f3f5ef","#0f130b"],lavanda:["#f5f3fb","#110e1c"],noche:["#f4efe8","#1b1e2a"],mono:["#f1f1f1","#0b0b0b"],libreta:["#f7f1e6","#211b16"],nube:["#fbe3ec","#2a1b3d"]};
+const mqOsc=matchMedia("(prefers-color-scheme: dark)");
+function pintarBarras(){const r=document.documentElement,t=TC[r.dataset.tema]||TC.lima,m=r.dataset.modo,osc=m?m==="oscuro":mqOsc.matches,c=t[osc?1:0];document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.content=c)}
+mqOsc.addEventListener("change",pintarBarras);
+try{const a=JSON.parse(localStorage.getItem("ritmo-apariencia")||"{}"),r=document.documentElement;if(a.tema)r.dataset.tema=a.tema;if(a.modo=="claro"||a.modo=="oscuro")r.dataset.modo=a.modo}catch(e){}
+pintarBarras();
+</script>
 </head>
 <body>
 <script>
@@ -1320,6 +1328,7 @@ function aplicarAp(){
   const r=document.documentElement;
   if(ap.tema&&ap.tema!=="lima")r.dataset.tema=ap.tema;else delete r.dataset.tema;
   if(ap.modo==="claro"||ap.modo==="oscuro")r.dataset.modo=ap.modo;else delete r.dataset.modo;
+  pintarBarras();
   try{localStorage.setItem("ritmo-apariencia",JSON.stringify(ap))}catch(e){}
   const tAct=ap.tema||"lima";
   $("ajTemas").innerHTML=TEMAS_AP.map(([id,n])=>`<button type="button" class="tema${tAct===id?" on":""}" data-tema="${id}" data-tema-set="${id}" role="radio" aria-checked="${tAct===id}"><b>${n}<span>${tAct===id?"✓":""}</span></b><span class="sws"><i style="background:var(--g)"></i><i style="background:var(--acc)"></i></span><span class="tprev" aria-hidden="true"><svg viewBox="0 0 100 46" preserveAspectRatio="none"><circle cx="80" cy="15" r="7" style="fill:var(--acc);opacity:.85"/><path d="M0 46V30Q30 20 60 28T100 26V46Z" style="fill:color-mix(in srgb,var(--g) 35%,var(--soft))"/></svg></span></button>`).join("");
