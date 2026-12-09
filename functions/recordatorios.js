@@ -3,6 +3,7 @@
 // Todo se calcula con fechas y horas locales de la persona: "AAAA-MM-DD" y "HH:MM".
 (function (raiz) {
   // Recordatorios relativos a la fecha límite: días antes y hora.
+  // «m3» son tres avisos: 8 AM de cada uno de los 3 días anteriores.
   const REL = { m3: [-3, "08:00"], d1: [-1, "20:00"], d0: [0, "08:00"] };
   const sumar = (k, n) => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   // Minutos desde 1970 de un día y hora locales (sirve para comparar y restar).
@@ -12,8 +13,12 @@
   // Avisos de una sola vez: los relativos (si hay fecha límite) y los de día y hora fijos.
   function fijas(rec, ent) {
     const out = [];
-    (Array.isArray(rec) ? rec : []).filter(valido).forEach((r) => {
-      if (REL[r.k]) { if (ent) out.push({ k: r.k, d: sumar(ent, REL[r.k][0]), h: REL[r.k][1] }); }
+    const lista = (Array.isArray(rec) ? rec : []).filter(valido), conD1 = lista.some((r) => r.k === "d1");
+    lista.forEach((r) => {
+      if (r.k === "m3") {
+        // Si también está «Un día antes, 8 PM», ese día no se avisa dos veces.
+        if (ent) for (const n of [3, 2, 1]) if (!(n === 1 && conD1)) out.push({ k: "m3", d: sumar(ent, -n), h: "08:00" });
+      } else if (REL[r.k]) { if (ent) out.push({ k: r.k, d: sumar(ent, REL[r.k][0]), h: REL[r.k][1] }); }
       else if (r.k !== "diario" && r.d && r.h) out.push({ k: r.k, d: r.d, h: r.h });
     });
     return out;
