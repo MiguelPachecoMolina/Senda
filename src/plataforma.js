@@ -274,7 +274,7 @@ async function iniciarAvisos() {
   $("avRacha").onchange = (e) => guardar({ racha: e.target.checked });
   $("avProbar").onclick = async () => {
     const reg = await navigator.serviceWorker.ready;
-    reg.showNotification("Así se verán tus avisos", { body: "Hoy tienes 2 pendientes. Mañana entregas «Deber de cálculo».", icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "prueba" });
+    reg.showNotification("Así se verán tus avisos", { body: "Tu lista de hoy tiene 2 cosas. Mañana vence «Deber de cálculo».", icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "prueba" });
   };
 }
 

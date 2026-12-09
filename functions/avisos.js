@@ -31,15 +31,15 @@ async function armarAvisos(av, ahora, leer) {
     const pend = ((await dia(k)).p || []).filter((p) => !p.done).length;
     const notas = ((await leer("notas")) || {}).items || [];
     const abiertas = notas.filter((n) => !n.done && n.ent);
-    const nombre = (n) => corto(n.sub || n.t || "Entrega");
+    const nombre = (n) => corto(n.sub || (n.t || "").split("\n")[0] || "Tarea");
     const venc = abiertas.filter((n) => n.ent < k), hoyE = abiertas.filter((n) => n.ent === k), manE = abiertas.filter((n) => n.ent === sumar(k, 1));
     const partes = [];
     if (pend) partes.push("Tu lista de hoy tiene " + plural(pend, "cosa", "cosas") + ".");
-    if (hoyE.length) partes.push(hoyE.length === 1 ? `Hoy entregas «${nombre(hoyE[0])}».` : `Hoy tienes ${hoyE.length} entregas.`);
-    if (manE.length) partes.push(manE.length === 1 ? `Mañana entregas «${nombre(manE[0])}».` : `Mañana tienes ${manE.length} entregas.`);
-    if (venc.length) partes.push(plural(venc.length, "entrega vencida", "entregas vencidas") + ".");
+    if (hoyE.length) partes.push(hoyE.length === 1 ? `Hoy vence «${nombre(hoyE[0])}».` : `Hoy vencen ${hoyE.length} tareas.`);
+    if (manE.length) partes.push(manE.length === 1 ? `Mañana vence «${nombre(manE[0])}».` : `Mañana vencen ${manE.length} tareas.`);
+    if (venc.length) partes.push(plural(venc.length, "tarea vencida", "tareas vencidas") + ".");
     if (partes.length) {
-      mensajes.push({ title: apodo ? `Buenos días, ${apodo}` : "Buenos días", body: partes.join(" "), url: venc.length || hoyE.length ? "./#entregas" : "./#hoy", tag: "manana", badge: String(pend) });
+      mensajes.push({ title: apodo ? `Buenos días, ${apodo}` : "Buenos días", body: partes.join(" "), url: venc.length || hoyE.length ? "./#tareas" : "./#hoy", tag: "manana", badge: String(pend) });
       marcas["ult.manana"] = k;
     }
   }
