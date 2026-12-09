@@ -188,7 +188,7 @@ onAuthStateChanged(auth, (u) => {
 // ---- avisos (notificaciones) ----
 // Las preferencias son de la cuenta (data/users/{uid}/avisos); cada dispositivo
 // que activa avisos agrega su token en "tokens". Una función programada los manda.
-const PREF0 = { manana: true, hora: 8, domingo: true, racha: false };
+const PREF0 = { manana: true, hora: 8, domingo: true, racha: false, tareas: true };
 let prefs = {}, miToken = localStorage.getItem("senda-fcm") || "";
 const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -217,13 +217,13 @@ function pintarAvisos(sop) {
   const on = activoAqui();
   if (res) res.textContent = on ? "Activados" : "Apagados";
   if (Notification.permission === "denied") est.textContent = "Bloqueaste los avisos para Senda. Actívalos en los ajustes del navegador o del celular.";
-  else est.textContent = on ? "Activados en este dispositivo." : "Máximo un aviso al día, solo cuando haya algo que valga la pena.";
+  else est.textContent = on ? "Activados en este dispositivo." : "Solo cuando haya algo que valga la pena, y los recordatorios que tú pidas.";
   btn.hidden = Notification.permission === "denied";
   btn.textContent = on ? "Desactivar en este dispositivo" : "Activar avisos";
   btn.className = on ? "ghost" : "btn";
   box.hidden = !on;
   $("avManana").checked = pv("manana"); $("avHora").value = String(pv("hora"));
-  $("avDomingo").checked = pv("domingo"); $("avRacha").checked = pv("racha");
+  $("avDomingo").checked = pv("domingo"); $("avRacha").checked = pv("racha"); $("avTareas").checked = pv("tareas");
 }
 
 async function iniciarAvisos() {
@@ -272,6 +272,7 @@ async function iniciarAvisos() {
   $("avHora").onchange = (e) => guardar({ hora: +e.target.value, tz: zona() });
   $("avDomingo").onchange = (e) => guardar({ domingo: e.target.checked });
   $("avRacha").onchange = (e) => guardar({ racha: e.target.checked });
+  $("avTareas").onchange = (e) => guardar({ tareas: e.target.checked, tz: zona() });
   $("avProbar").onclick = async () => {
     const reg = await navigator.serviceWorker.ready;
     reg.showNotification("Así se verán tus avisos", { body: "Tu lista de hoy tiene 2 cosas. Mañana vence «Deber de cálculo».", icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "prueba" });

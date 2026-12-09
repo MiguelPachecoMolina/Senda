@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Senda">
 <script>window.SENDA_WEB=true;window.__sendaP=new Promise(r=>window.__sendaR=r);window.claude={use:n=>window.__sendaP.then(p=>p.use(n))};</script>
 <script type="module" src="js/plataforma.js"></script>
+<script src="js/recordatorios.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Caveat:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -65,7 +66,7 @@ section.view{display:none;padding:18px 0}section.view.on{display:block}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .head .row{flex-wrap:nowrap;gap:2px;flex:none}
 .mute{color:var(--mute);font-size:14px}
-input[type=text],input[type=number],input[type=date],select,textarea{background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+input[type=text],input[type=search],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
 .btn{border:0;border-radius:14px;padding:10px 16px;min-height:44px;background:var(--g);color:var(--on);font-weight:700}
 .ghost{background:transparent;border:1px solid var(--edge);border-radius:12px;min-height:44px;padding:8px 12px;color:var(--ink)}
 .icon{background:none;border:0;min-width:44px;min-height:44px;border-radius:50%;color:var(--mute);font-size:20px;line-height:1}
@@ -553,6 +554,37 @@ html{--fh:Sora;--fb:"Nunito Sans"}
 .tdreg input{flex:1 1 160px;width:auto}
 #nSub::-webkit-calendar-picker-indicator{display:none!important}
 .sheet #nTx{min-height:84px}
+
+/* ---- recordatorios ---- */
+.rlab{display:flex;align-items:center;gap:6px}
+.conf{display:flex;gap:8px;align-items:flex-start;background:var(--soft);color:var(--g);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;line-height:1.4;margin-top:8px}
+.conf .bell{margin-top:3px}.conf small{display:block;font-weight:600;color:var(--mute);font-size:14px;margin-top:2px}
+.rotra{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rotra input{flex:1 1 130px;width:auto}.rotra .ghost{flex:none}
+.chip[disabled]{opacity:.45;cursor:not-allowed}
+.tdrr{display:flex;align-items:center;gap:8px;padding:8px 0;color:var(--mute)}.tdrr+.tdrr{border-top:1px solid var(--line)}.tdrr span{flex:1}.tdrr b{color:var(--ink)}.tdrr .bell{color:var(--g)}
+.swt small.prc{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--g);font-weight:700;font-size:14px;vertical-align:1px}
+
+/* ---- Historial: Bitácora ---- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.brow{display:flex;gap:8px;margin-bottom:10px}.brow input{flex:1}.brow .ghost{flex:none;font-weight:700;color:var(--g);border-color:var(--line)}
+.bfil{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none}.bfil::-webkit-scrollbar{display:none}.bfil .chip{flex:none}
+.bmes{position:relative;padding-right:30px}.bmes select{appearance:none;-webkit-appearance:none;background:none;border:0;color:inherit;font:inherit;font-weight:700;padding:0;min-height:0;width:auto;cursor:pointer}
+.bmes::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.bday{padding:14px 16px 6px}
+.bdh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}.bdh h3{font-size:17px}.bdh span{color:var(--mute);font-weight:700;font-size:14px;white-space:nowrap}
+.be{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.be+.be{border-top:1px solid var(--line)}
+.bok{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--g);display:grid;place-items:center;flex:none}
+.bok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.btx{flex:1;min-width:0}.btx b{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.btx small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.bhr{font-weight:700;color:var(--mute);font-size:14px;flex:none}
+.bsum{background:var(--soft);color:var(--g);border-radius:12px;padding:10px 12px;font-weight:700;margin:0 0 4px}
+.bmesl{font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:16px 4px 8px}
+.bres{display:flex;gap:12px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.bcal{width:48px;flex:none;border-radius:10px;overflow:hidden;text-align:center;background:var(--soft)}.bcal i{display:block;height:7px;background:var(--g)}
+.bcal b{display:block;font:700 19px var(--fh),sans-serif;line-height:1.1;margin-top:3px}.bcal small{display:block;font-weight:700;font-size:12px;color:var(--mute);text-transform:uppercase;padding-bottom:4px}
+mark{background:light-dark(#ffe58a,#6b5a12);color:inherit;border-radius:3px;padding:0 1px}
+.xres{display:block;margin:4px 0 0}
 </style>
 <script>
 // Color de las barras del sistema (arriba y abajo en Android): el fondo del tema y modo activos.
@@ -658,6 +690,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
     <div class="card"><h2 style="margin-bottom:10px">Tu semana en números</h2><div class="stats" id="stats"></div><div class="week" id="semBars"></div></div>
     <div class="card"><h2 style="margin-bottom:10px">Tiempo por categoría</h2><div class="bars" id="catBars"></div></div>
     <div class="card"><h2 style="margin-bottom:4px">Semanas cumplidas</h2><p class="mute" style="margin:0 0 10px">Semanas seguidas en que cumpliste todos tus objetivos de cada categoría.</p><div id="catRachas"></div></div>
+    <div class="card"><h2 style="margin-bottom:10px">Objetivos cumplidos</h2><div id="hObj"></div></div>
     <details class="card como"><summary>¿Cómo funcionan los objetivos?</summary><ul>
       <li><b>Cada lunes empieza de cero.</b> Tus objetivos siguen, pero el contador vuelve a 0.</li>
       <li><b>Si no planeas la semana nueva,</b> se repiten solos los objetivos de la semana anterior.</li>
@@ -675,17 +708,22 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   </section>
 
   <section class="view" id="v-historial">
+    <div class="seg2" role="group" aria-label="Qué ver del historial"><button type="button" data-hseg="bit" class="on" aria-pressed="true">Bitácora</button><button type="button" data-hseg="res" aria-pressed="false">Resumen</button></div>
+    <div id="hBit">
+      <div class="brow"><input type="search" id="bBus" placeholder="Buscar en tu historial" aria-label="Buscar en tu historial" autocomplete="off"><button type="button" class="ghost" id="bExp">Exportar</button></div>
+      <div class="chips bfil" id="bFil"></div>
+      <div id="bLista" aria-live="polite"></div>
+    </div>
+    <div id="hResu" hidden>
     <div class="card">
       <div class="head"><div class="seg" role="group" aria-label="Periodo"><button id="hSem" class="on">Semana</button><button id="hMes">Mes</button><button id="hAno">Año</button></div>
         <div class="row"><button class="icon" id="hPrev" aria-label="Anterior">‹</button><button class="icon" id="hNext" aria-label="Siguiente">›</button></div></div>
       <h2 id="hTit" style="margin:6px 0 2px"></h2><p class="mute" id="hSub" style="margin:0"></p>
-      <div class="chips" id="hCats"></div>
-      <div class="fig" id="hFig"><svg></svg><div class="tip"></div></div><div class="leg" id="hLeg"></div>
+      <p class="hl" id="hMejor" hidden></p>
+      <div class="fig" id="hFig"><svg></svg><div class="tip"></div></div>
     </div>
-    <div class="card"><h2 style="margin-bottom:2px">Total por categoría</h2><p class="mute" id="hTotSub" style="margin:0 0 10px"></p><div class="bars" id="hTot"></div></div>
-    <div class="card"><h2 id="hResTit" style="margin-bottom:4px">Resumen</h2><div id="hRes"></div></div>
-    <div class="sep" role="separator"><span>Tus objetivos semanales</span></div>
-    <div class="card"><div class="head"><h2>Objetivos cumplidos</h2><a href="#plan" class="link">Abrir plan</a></div><div id="hObj"></div></div>
+    <div class="card"><h2 style="margin-bottom:2px">Tiempo por categoría</h2><p class="mute" id="hTotSub" style="margin:0 0 10px"></p><div class="bars" id="hTot"></div></div>
+    </div>
   </section>
 </main>
 
@@ -723,6 +761,15 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <p class="mute" style="margin:0">Para editar o quitar categorías, ve a Ajustes (el engrane).</p>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button type="button" class="ghost" id="ncNo">Cancelar</button><button class="btn">Agregar</button></div>
 </form></div>
+<div class="ov" id="ovExp"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xTit">
+  <div class="head" style="margin:0"><h2 id="xTit">Exportar</h2><button type="button" class="icon" id="xCerrar" aria-label="Cerrar">×</button></div>
+  <div class="lab" id="xPerL">¿Qué periodo?</div><div class="chips" id="xPers" role="radiogroup" aria-labelledby="xPerL" style="margin:0"></div>
+  <div class="grid2" id="xRangoW" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);display:none"><label><div class="lab" style="margin-bottom:4px">Desde</div><input type="date" id="xDe"></label><label><div class="lab" style="margin-bottom:4px">Hasta</div><input type="date" id="xA"></label></div>
+  <div class="lab" id="xCatL">Categorías</div><div class="chips" id="xCatsC" role="group" aria-labelledby="xCatL" style="margin:0"></div>
+  <div class="lab" id="xFmtL">Formato</div><div class="chips" id="xFmts" role="radiogroup" aria-labelledby="xFmtL" style="margin:0"></div>
+  <p class="conf xres" id="xRes"></p>
+  <button type="button" class="btn" id="xIr">Exportar</button>
+</div></div>
 <div class="ov" id="ovAdd"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTit">
   <div class="head" style="margin:0"><h2 id="addTit">¿Qué quieres agregar?</h2><button type="button" class="icon" id="addCerrar" aria-label="Cerrar">×</button></div>
   <button type="button" class="op" data-add="act"><span class="opi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Algo que hice</b><small>Registra tiempo en una actividad: gym, estudio…</small></span></button>
@@ -736,6 +783,7 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
   <div class="lab">Categoría</div>
   <div class="chips" id="pCats" style="margin:0" role="radiogroup" aria-label="Categoría"></div>
   <input type="hidden" id="pCat" value="personal">
+  <div id="pRecW"><div class="lab" id="pRecL">Recordarme</div><div class="chips" id="pRecs" role="radiogroup" aria-labelledby="pRecL" style="margin:6px 0 0"></div><input type="time" id="pRecI" aria-label="Hora del recordatorio" style="display:none;margin-top:8px"></div>
   <button class="btn" id="pGuardar">Agregar a mi lista</button>
   <button type="button" class="ghost borrarb" id="pBorrar" hidden>Borrar de mi lista</button>
 </form></div>
@@ -857,10 +905,14 @@ function lomasSVG(W,H,c){return `<path class="h1" d="${sierraC(W,H*.58,H*.06,1.6
     <label class="avr"><input type="checkbox" id="avManana"><span><b>Resumen de la mañana</b><small>Tu lista de hoy y tus tareas cercanas. Si no hay nada, no llega.</small></span></label>
     <label class="avr avh"><span>Hora del resumen</span><select id="avHora"><option value="5">5:00 AM</option><option value="6">6:00 AM</option><option value="7">7:00 AM</option><option value="8">8:00 AM</option><option value="9">9:00 AM</option><option value="10">10:00 AM</option><option value="11">11:00 AM</option></select></label>
     <label class="avr"><input type="checkbox" id="avDomingo"><span><b>Domingo, 6 PM</b><small>Planea tu semana, solo si aún no tiene objetivos.</small></span></label>
+    <label class="avr"><input type="checkbox" id="avTareas"><span><b>Recordatorios de tareas</b><small>Los que elijas en cada tarea y en tu lista de hoy, a la hora que pidas.</small></span></label>
     <label class="avr"><input type="checkbox" id="avRacha"><span><b>Cuida tu racha, 8 PM</b><small>Si llevas 3 días o más y hoy no registraste nada.</small></span></label>
     <button type="button" class="ghost" id="avProbar">Ver un aviso de prueba</button>
   </div>
   </div>
+  <p class="ajg" id="ajRecDefL">Recordatorios por defecto</p>
+  <div class="ajgr ajpad"><div class="chips" id="ajRecDef" role="group" aria-labelledby="ajRecDefL" style="margin:0"></div></div>
+  <p class="ajnota">Se marcan solos al crear una tarea con fecha límite. Puedes cambiarlos en cada tarea.</p>
  </div>
  <div class="ajp" data-pag="imp"><div class="ajnav"><button type="button" class="ajb" data-ir="main" aria-label="Volver a Ajustes">‹</button><h2>Importar respaldo</h2></div>
   <div class="ajgr ajpad">
@@ -963,7 +1015,7 @@ function suscribir(k){
     if(k==="metas")S.metas=v&&Array.isArray(v.items)?v:{items:[]};
     else if(k==="semanas"){S.semanas=v&&v.w?v:{w:{}};if(!s.metadata.fromCache)semListo=true}
     else if(k==="notas")S.notas=v&&Array.isArray(v.items)?v:{items:[]};
-    else if(k==="ajustes"){S.ajustes=v||{};armarCats();llenarSelects();renderAjCats();pintarCuenta();if(!s.metadata.fromCache)setTimeout(revisarBien,1200)}
+    else if(k==="ajustes"){S.ajustes=v||{};armarCats();llenarSelects();renderAjCats();pintarCuenta();if(typeof renderRecDef==="function")renderRecDef();if(!s.metadata.fromCache)setTimeout(revisarBien,1200)}
     else S.meses[k]=v&&v.dias?v:{dias:{}};
     if(!s.metadata.fromCache){clearTimeout(tCarga);setSync("Sincronizado en tu cuenta")}
     render();
@@ -1065,6 +1117,7 @@ function render(){conservarCats();
   if(semListo)heredar(lunes(hoy()));
   {const pa=planAviso();for(const id of ["planAvisoI","planAvisoS"]){const el=$(id);if(el){el.hidden=!pa;el.innerHTML=pa}}if(semSel>lunes(hoy())&&$("planAvisoS"))$("planAvisoS").hidden=true}
   renderHoy();renderSemana();renderMetas();renderNotas();renderInicio();dibujar();drawScene();
+  if(vista==="plan")renderHObj(null,[0,1,2,3,4,5,6].map(i=>add(lunes(h),i)),"sem");
   if(window.SENDA_WEB&&navigator.setAppBadge){const n=dia(h).p.filter(p=>!p.done).length;(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 }
 function renderHoy(){
@@ -1073,7 +1126,7 @@ function renderHoy(){
   $("listaCnt").textContent=d.p.length?`${hechos} de ${d.p.length}`:"";
   const ayer=dia(add(sel,-1)).p.filter(p=>!p.done&&!d.p.some(q=>q.from===p.id));
   $("traer").hidden=!ayer.length;$("traer").textContent=`Traer ${ayer.length} de ayer`;
-  $("lPend").innerHTML=d.p.length?d.p.map(p=>`<li class="sw${p.done?" done":""}"><div class="swc"><button class="wrapchk" data-tog="${p.id}" aria-label="${p.done?"Desmarcar":"Marcar como hecho"}: ${esc(p.t)}"><span class="chk">${p.done?"✓":""}</span></button><span class="dot" style="background:${CAT[p.c]?CAT[p.c].col:"#888"}"></span><button type="button" class="swt tx" data-tap="p:${p.id}">${esc(p.t)}</button></div>${SWB("p:"+p.id)}</li>`).join(""):`<li class="empty">${sel===h?"Tu lista de hoy está vacía.":"Ese día no tuvo lista."} <button type="button" class="link" data-abrir="lista">Agregar algo</button></li>`;
+  $("lPend").innerHTML=d.p.length?d.p.map(p=>`<li class="sw${p.done?" done":""}"><div class="swc"><button class="wrapchk" data-tog="${p.id}" aria-label="${p.done?"Desmarcar":"Marcar como hecho"}: ${esc(p.t)}"><span class="chk">${p.done?"✓":""}</span></button><span class="dot" style="background:${CAT[p.c]?CAT[p.c].col:"#888"}"></span><button type="button" class="swt tx" data-tap="p:${p.id}">${esc(p.t)}${p.r&&!p.done&&sel===h?`<small class="prc">${BELL}${hora12(p.r)}</small>`:""}</button></div>${SWB("p:"+p.id)}</li>`).join(""):`<li class="empty">${sel===h?"Tu lista de hoy está vacía.":"Ese día no tuvo lista."} <button type="button" class="link" data-abrir="lista">Agregar algo</button></li>`;
   const mins=minDe(sel);$("minDia").textContent=mins?fmtMin(mins):"";
   const acts=d.a.slice().sort((x,y)=>(x.h||"99").localeCompare(y.h||"99"));
   $("lAct").innerHTML=acts.map(a=>`<div class="ev"><time>${esc(a.h||"")}</time><div class="box sw"><div class="swc"><button type="button" class="swt" data-tap="a:${a.id}"><b>${esc(CAT[a.c]?CAT[a.c].n:a.c)}</b>${a.t?" · "+esc(a.t):""}</button><span class="min">${a.min?esc(fmtMin(+a.min)):""}</span></div>${SWB("a:"+a.id)}</div></div>`).join("")+`<div class="ev now"><time>${sel===h?"Ahora":""}</time><button type="button" class="box" data-abrir="act">${sel===h?"+ Registrar lo que sigue":"+ Registrar algo de ese día"}</button></div>`;
@@ -1263,6 +1316,73 @@ $("tdHecha").onclick=()=>{const n=S.notas.items.find(x=>x.id===tdId);if(!n)retur
 $("tdRegB").onclick=()=>{$("tdRegB").hidden=true;const i=$("tdRegI");i.style.display="";i.focus();try{i.showPicker()}catch(e){}};
 $("tdRegI").onchange=e=>{const n=S.notas.items.find(x=>x.id===tdId);if(n&&e.target.value){n.reg=e.target.value;marcar("notas");render()}};
 $("nEnt").onchange=()=>{nElegir=true;renderFechas()};
+// ---- recordatorios ----
+// Una tarea guarda hasta 3 en «rec». Con fecha límite: relativos a ella (m3, d1, d0) o de día
+// y hora fijos (otra). Sin fecha: hoy a una hora, mañana 8 AM o cada día a una hora (diario).
+const hora12=h=>{const[a,b]=h.split(":").map(Number);const x=a%12||12;return x+(b?":"+pad(b):"")+(a<12?" AM":" PM")};
+const REC_F=[["m3","3 mañanas antes"],["d1","Un día antes, 8 PM"],["d0","Ese día, 8 AM"]],REC_S=[["hoy","Hoy a las…"],["man","Mañana, 8 AM"],["diario","Cada día hasta que lo hagas"]];
+const HORAS_HOY=["09:00","13:00","18:00","20:00"],HORAS_DIA=["08:00","09:00","13:00","20:00"];
+let rSel=[],rTocado=false,rModo=null,rOtra=false,rHoraOtra={};
+const recDef=()=>Array.isArray(S.ajustes.recDef)?S.ajustes.recDef.filter(k=>Rec.REL[k]):["d1","d0"];
+const ahoraM=()=>Rec.mins(hoy(),ahoraHM());
+const futuro=(d,h)=>Rec.mins(d,h)>ahoraM();
+const relFuturo=(k,ent)=>futuro(Rec.sumar(ent,Rec.REL[k][0]),Rec.REL[k][1]);
+function fOc(o){const h=hoy(),d=parse(o.d),cerca=Rec.mins(o.d,"00:00")-Rec.mins(h,"00:00")<7*1440;
+  const dia=o.d===h?"hoy":o.d===add(h,1)?"mañana":DIAC[d.getDay()]+" "+d.getDate()+(cerca?"":" "+MESES[d.getMonth()].slice(0,3));return dia+", "+hora12(o.h)}
+const may=t=>t.replace(/^./,c=>c.toUpperCase());
+function recIniciar(n){rSel=n&&Array.isArray(n.rec)?n.rec.filter(r=>r&&r.k).map(r=>({...r})):[];rTocado=!!n;rModo=n?(n.ent?"f":"s"):null;rOtra=false;rHoraOtra={}}
+// Quita lo que ya no aplica: tipos de otro modo y avisos cuya hora ya pasó.
+function recLimpiar(ent){rSel=rSel.filter(r=>ent?(Rec.REL[r.k]?relFuturo(r.k,ent):r.k==="otra"&&futuro(r.d,r.h)):(r.k==="diario"||((r.k==="hoy"||r.k==="man")&&futuro(r.d,r.h))))}
+function renderRec(){const w=$("nRecW");if(!w)return;const ent=$("nEnt").value,modo=ent?"f":"s";
+  if(modo!==rModo){if(!rTocado)rSel=modo==="f"?recDef().map(k=>({k})):[];rModo=modo;rOtra=false}
+  recLimpiar(ent);const lleno=rSel.length>=3,tiene=k=>rSel.some(r=>r.k===k);
+  const chip=(k,t,on,extra)=>`<button type="button" role="checkbox" aria-checked="${on}" class="chip${on?" on":""}" data-rk="${k}"${extra||""}${!on&&lleno?" disabled":""}>${on?"✓ ":""}${esc(t)}</button>`;
+  let h=`<div class="lab rlab" id="nRecL">${BELL}Recordarme <span class="opc">(hasta 3)</span></div><div class="chips" role="group" aria-labelledby="nRecL" style="margin:6px 0 0">`;
+  if(ent){h+=REC_F.filter(([k])=>relFuturo(k,ent)).map(([k,t])=>chip(k,t,tiene(k))).join("");
+    h+=rSel.map((r,i)=>r.k==="otra"?`<button type="button" role="checkbox" aria-checked="true" class="chip on" data-rq="${i}" aria-label="Quitar recordatorio ${esc(fOc(r))}">✓ ${esc(may(fOc(r)))}</button>`:"").join("");
+    if(!lleno)h+=`<button type="button" class="chip" data-rotra="1" aria-expanded="${rOtra}">+ Otra hora…</button>`}
+  else h+=REC_S.map(([k,t])=>{const r=rSel.find(x=>x.k===k);return chip(k,r&&k==="hoy"?"Hoy, "+hora12(r.h):r&&k==="diario"?"Cada día, "+hora12(r.h):t,!!r)}).join("");
+  h+="</div>";
+  if(ent&&rOtra){const t=Rec.deMins(ahoraM()+60);h+=`<div class="rotra"><input type="date" id="rOD" aria-label="Día del recordatorio" value="${ent>=hoy()?ent:hoy()}" min="${hoy()}"><input type="time" id="rOH" aria-label="Hora del recordatorio" value="${ent===hoy()?t.h.slice(0,3)+"00":"09:00"}"><button type="button" class="ghost" id="rOK">Agregar</button></div>`}
+  const horas=(k,lista,tit)=>{const r=rSel.find(x=>x.k===k);if(!r)return"";const ls=k==="hoy"?lista.filter(x=>futuro(hoy(),x)):lista,otra=rHoraOtra[k]||!ls.includes(r.h);
+    return `<div class="lab" id="rh${k}">${tit}</div><div class="chips" role="radiogroup" aria-labelledby="rh${k}" style="margin:6px 0 0">${ls.map(x=>`<button type="button" role="radio" aria-checked="${!otra&&r.h===x}" class="chip${!otra&&r.h===x?" on":""}" data-rh="${k}|${x}">${hora12(x)}</button>`).join("")}<button type="button" role="radio" aria-checked="${otra}" class="chip${otra?" on":""}" data-rh="${k}|otra">${otra?hora12(r.h):"Otra…"}</button></div>${otra?`<input type="time" data-rhi="${k}" value="${r.h}" aria-label="Otra hora" style="margin-top:8px">`:""}`};
+  if(!ent){h+=horas("hoy",HORAS_HOY,"¿A qué hora hoy?");h+=horas("diario",HORAS_DIA,"¿A qué hora cada día?")}
+  h+=recResumen(rSel,ent);w.innerHTML=h}
+function recResumen(rec,ent){if(!rec.length)return"";const ps=Rec.proximos(rec,ent,hoy(),ahoraHM()),di=Rec.diario(rec),fs=ps.filter(o=>o.k!=="diario");
+  const lista=xs=>xs.length===1?xs[0]:xs.slice(0,-1).join(", ")+" y "+xs[xs.length-1];
+  let t=di?`Te aviso cada día a las ${hora12(di.h)} hasta que la marques como hecha`+(fs.length?`, y también ${lista(fs.map(fOc))}.`:"."):fs.length?`Te aviso ${fs.length===1?"una vez":fs.length+" veces"}: ${lista(fs.map(fOc))}.`:"";
+  if(!t)return"";const sin=!("Notification" in window)||Notification.permission!=="granted";
+  return `<div class="conf">${BELL}<span>${esc(t)}${sin?`<small>Para recibirlos, activa los avisos en Ajustes.</small>`:""}</span></div>`}
+function recDatos(ent){recLimpiar(ent);const h=hoy();
+  const rec=rSel.slice(0,3).map(r=>r.k==="diario"?{k:"diario",h:r.h,desde:futuro(h,r.h)?h:add(h,1)}:Rec.REL[r.k]?{k:r.k}:{k:r.k,d:r.d,h:r.h});
+  return {rec}}
+function recProx(n){if(!Array.isArray(n.rec)||!n.rec.length)return"";const p=Rec.proximos(n.rec,n.ent,hoy(),ahoraHM())[0];if(!p)return"";return p.k==="diario"?"Cada día, "+hora12(p.h):may(fOc(p))}
+function recDetalle(n){if(!Array.isArray(n.rec)||!n.rec.length)return"";const ps=Rec.proximos(n.rec,n.ent,hoy(),ahoraHM());if(!ps.length)return"";
+  return `<div class="lab" style="margin-top:4px">Recordatorios</div>`+ps.map(o=>`<div class="tdrr">${BELL}<span>${o.k==="diario"?"Cada día":esc(may(largo(o.d).replace(/ de .*/,"")))}</span><b>${hora12(o.h)}</b></div>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rk],[data-rq],[data-rotra],[data-rh],#rOK");if(!b||!$("nRecW").contains(b))return;const ent=$("nEnt").value,ds=b.dataset;rTocado=true;
+  if(ds.rk){const k=ds.rk,i=rSel.findIndex(r=>r.k===k);if(i>=0)rSel.splice(i,1);else if(rSel.length<3){const h=hoy();
+      if(k==="hoy"){const x=HORAS_HOY.find(x=>futuro(h,x));rSel.push({k,d:h,h:x||Rec.deMins(ahoraM()+60).h.slice(0,3)+"00"});if(!x)rHoraOtra.hoy=true}
+      else if(k==="man")rSel.push({k,d:add(h,1),h:"08:00"});else if(k==="diario")rSel.push({k,h:"09:00"});else rSel.push({k})}}
+  else if(ds.rq!==undefined)rSel.splice(+ds.rq,1);
+  else if(ds.rotra){rOtra=!rOtra}
+  else if(ds.rh){const[k,x]=ds.rh.split("|"),r=rSel.find(y=>y.k===k);if(r){if(x==="otra")rHoraOtra[k]=true;else{rHoraOtra[k]=false;r.h=x}}}
+  else if(b.id==="rOK"){const d=$("rOD").value,h=$("rOH").value;if(!d||!h)return;if(!futuro(d,h)){$("rOH").setCustomValidity("Esa hora ya pasó");$("rOH").reportValidity();return}if(rSel.length<3)rSel.push({k:"otra",d,h});rOtra=false}
+  renderRec();const f=ds.rh&&ds.rh.endsWith("|otra")?document.querySelector(`[data-rhi="${ds.rh.split("|")[0]}"]`):b.id==="rOK"||ds.rotra?($("rOD")||null):null;if(f)f.focus();e.preventDefault()});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.rhi;if(!k)return;const r=rSel.find(x=>x.k===k);if(r&&e.target.value){if(k==="hoy"&&!futuro(hoy(),e.target.value)){e.target.setCustomValidity("Esa hora ya pasó");e.target.reportValidity();return}e.target.setCustomValidity("");r.h=e.target.value;rTocado=true;renderRec()}});
+document.addEventListener("input",e=>{if(e.target.id==="rOH")e.target.setCustomValidity("")});
+// Recordatorio de la Lista de hoy: una hora de ese mismo día (p.r).
+let pR="",pROtra=false;
+function enUnaHora(){const m=ahoraM()+60,t=Rec.deMins(Math.ceil(m/5)*5);return t.d===hoy()?t.h:""}
+function renderPRec(){const w=$("pRecW");const es=sel===hoy();w.hidden=!es;if(!es)return;const u=enUnaHora(),seis=futuro(hoy(),"18:00")?"18:00":"";
+  const ops=[["","No"],...(u?[[u,"En 1 hora"]]:[]),...(seis&&seis!==u?[[seis,"A las 6 PM"]]:[])],otra=pROtra||(pR&&!ops.some(o=>o[0]===pR));
+  $("pRecs").innerHTML=ops.map(([v,t])=>{const on=!otra&&pR===v;return `<button type="button" role="radio" aria-checked="${on}" class="chip${on?" on":""}" data-prec="${v}">${t}</button>`}).join("")+`<button type="button" role="radio" aria-checked="${otra}" class="chip${otra?" on":""}" data-prec="otra">${otra&&pR?hora12(pR):"Elegir…"}</button>`;
+  $("pRecI").style.display=otra?"":"none";if(otra)$("pRecI").value=pR||""}
+$("pRecs").addEventListener("click",e=>{const b=e.target.closest("[data-prec]");if(!b)return;const v=b.dataset.prec;if(v==="otra"){pROtra=true;renderPRec();$("pRecI").focus();try{$("pRecI").showPicker()}catch(x){}}else{pROtra=false;pR=v;renderPRec()}});
+$("pRecI").onchange=e=>{const v=e.target.value;if(v&&!futuro(hoy(),v)){e.target.setCustomValidity("Esa hora ya pasó");e.target.reportValidity();return}e.target.setCustomValidity("");pR=v;renderPRec()};
+// Ajustes → Avisos → Recordatorios por defecto.
+function renderRecDef(){const v=recDef();$("ajRecDef").innerHTML=REC_F.map(([k,t])=>{const on=v.includes(k);return `<button type="button" role="checkbox" aria-checked="${on}" class="chip${on?" on":""}" data-rdef="${k}">${on?"✓ ":""}${t}</button>`}).join("")}
+$("ajRecDef").addEventListener("click",e=>{const b=e.target.closest("[data-rdef]");if(!b)return;const v=recDef(),k=b.dataset.rdef;S.ajustes.recDef=v.includes(k)?v.filter(x=>x!==k):REC_F.map(r=>r[0]).filter(x=>x===k||v.includes(x));marcar("ajustes");renderRecDef()});
+renderRecDef();
 
 // ---- inicio ----
 // ---- plan: heredar, confirmar, aviso ----
@@ -1293,7 +1413,7 @@ function renderInicio(){
     const ap=apodo(),bien=ob.t?ob.c>=ob.t/2:tot2>0,lin=bien?`Buen trabajo${ap?", "+esc(ap):""}. Así te fue:`:`Nueva semana${ap?", "+esc(ap):""}. Así te fue la pasada:`;
     el.hidden=false;el.innerHTML=`<div class="head"><h2>Tu semana pasada</h2><a href="#historial" class="link">Historial</a></div><p class="mute sp-l">${lin}</p><div class="sp"><div class="stat"><b>${esc(fmtMin(tot2))}</b><small>en total</small></div><div class="stat"><b>${mx?NOM[parse(ks2[bi]).getDay()]:"—"}</b><small>${mx?"mejor día, "+esc(fmtMin(mx)):"sin registros"}</small></div><div class="stat"><b>${ob.t?ob.c+" / "+ob.t:"—"}</b><small>${ob.t?"objetivos cumplidos":"sin objetivos"}</small></div></div>`}else el.hidden=true}
 }
-let vista="",hModo="sem",hRef=hoy(),hCat="todas";
+let vista="",hModo="sem",hRef=hoy(),hSeg="bit";
 function rango(){
   if(hModo==="sem"){const l=lunes(hRef);return [0,1,2,3,4,5,6].map(i=>add(l,i))}
   const d=parse(hRef),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),b=key(new Date(d.getFullYear(),d.getMonth(),1));
@@ -1342,40 +1462,33 @@ function periodo(){
 }
 function dibujar(){
   if(vista!=="historial")return;
+  if(hSeg==="bit"){renderBit();return}
   const h=hoy(),P=periodo(),ks=P.ks;
   if(hModo==="ano")P.bk.forEach(m=>asegurarMes(m.keys[0]));else{asegurarMes(ks[0]);asegurarMes(ks[ks.length-1])}
   const a=parse(ks[0]),b=parse(ks[ks.length-1]);
   $("hTit").textContent=hModo==="ano"?String(a.getFullYear()):hModo==="mes"?MESES[a.getMonth()].replace(/^./,c=>c.toUpperCase())+" "+a.getFullYear():(ks[0]===lunes(h)?"Esta semana":`${a.getDate()} ${MESES[a.getMonth()].slice(0,3)} – ${b.getDate()} ${MESES[b.getMonth()].slice(0,3)}`);
   $("hSem").classList.toggle("on",hModo==="sem");$("hMes").classList.toggle("on",hModo==="mes");$("hAno").classList.toggle("on",hModo==="ano");
   $("hNext").disabled=ks[ks.length-1]>=h;
-  $("hCats").innerHTML=[["todas","Todas"],...CATS].map(c=>`<button class="chip${hCat===c[0]?" on":""}" data-hc="${c[0]}">${c[1]}</button>`).join("");
-  grafica($("hFig"),P.bk,hCat,false);
-  const tot=sumar(ks,hCat),total=totalDe(tot),pasados=ks.filter(k=>k<=h).length||1,act=ks.filter(k=>k<=h&&totalDe(porCat(k,hCat))>0).length;
+  const datos=grafica($("hFig"),P.bk,"todas",false)||P.bk.map(x=>sumar(x.keys,"todas"));
+  const tot=sumar(ks,"todas"),total=totalDe(tot),act=ks.filter(k=>k<=h&&minDe(k)>0).length;
   $("hSub").textContent=total?`${fmtMin(total)} en total · ${act} día${act===1?"":"s"} activo${act===1?"":"s"}`:"Sin registros en este periodo.";
-  const U=P.unidades.filter(u=>u.keys[0]<=h).map(u=>{const o=sumar(u.keys,hCat),dd=u.keys.filter(k=>k<=h).length||1;return {...u,o,t:totalDe(o),dd,act:u.keys.filter(k=>k<=h&&totalDe(porCat(k,hCat))>0).length}});
-  const best=U.reduce((m,u)=>u.t>(m?m.t:0)?u:m,null),um=Math.max(1,...U.map(u=>u.t));
-  const prom=U.length?Math.round(U.reduce((s,u)=>s+u.t,0)/U.length):0;
-  $("hResTit").textContent=P.uTit;
-  $("hRes").innerHTML=total?`<div class="kpis">${hModo==="sem"?"":`<div><b>${esc(fmtMin(prom))}</b><span>promedio por ${P.uNom}</span></div>`}<div><b>${esc(fmtMin(Math.round(total/pasados)))}</b><span>promedio al día</span></div><div><b>${act}</b><span>días activos</span></div></div>
-<p class="hl">Tu mejor ${P.uNom}: <b>${esc(best.lab)}${best.sub?" ("+esc(best.sub)+")":""}</b>, con ${esc(fmtMin(best.t))}${hCat==="todas"&&topCat(best.o)?", sobre todo "+esc(topCat(best.o)):""}.</p>
-<div class="res">${U.map(u=>`<div class="rr${u===best?" best":""}"><span>${esc(u.lab)}</span><span class="tr"><i style="width:${u.t/um*100}%"></i></span><span class="n">${u.t?esc(fmtMin(u.t)):"—"}</span>${(u.sub||u.t)?`<small>${[u.sub?esc(u.sub):"",u.t&&hModo!=="sem"?esc(fmtMin(Math.round(u.t/u.dd)))+" al día":"",u.t&&hCat==="todas"?"más en "+esc(topCat(u.o)):""].filter(Boolean).join(" · ")}</small>`:""}</div>`).join("")}</div>`:`<p class="empty">Cuando registres actividades con minutos, aquí verás qué ${P.uNom} rindió más y en qué.</p>`;
-  {const todo=sumar(ks,"todas"),tt=totalDe(todo),per=hModo==="ano"?"del año "+a.getFullYear():hModo==="mes"?"de "+MESES[a.getMonth()]:(ks[0]===lunes(h)?"de esta semana":"de esa semana");
-   barrasCat($("hTot"),todo);
-   let sub=tt?`Todo lo que registraste ${per}. Cambia junto con la gráfica cuando eliges otra semana, mes o año.`:"";
-   if(tt&&hCat!=="todas"&&CAT[hCat]){const pc=Math.round((todo[hCat]||0)/tt*100);sub=`${CAT[hCat].n} es el ${pc}% de tu tiempo ${per}. La gráfica muestra solo ${CAT[hCat].n}; aquí ves todas para comparar.`;
-     [...$("hTot").querySelectorAll(".bar")].forEach(el=>{if(el.firstElementChild.textContent!==CAT[hCat].n)el.classList.add("tenue");else el.style.fontWeight="700"})}
-   $("hTotSub").textContent=sub;}
-  renderHObj(P,ks);
+  // La frase del mejor día (o mes, en el año).
+  {const ts=datos.map(totalDe),mx=Math.max(0,...ts),i=ts.indexOf(mx),el=$("hMejor");el.hidden=!mx;
+   if(mx){const k=P.bk[i].keys[0],d=parse(k),top=topCat(datos[i]);
+     const cuando=hModo==="ano"?`Tu mejor mes fue ${MESES[d.getMonth()]}`:hModo==="mes"?`Tu mejor día fue el ${largo(k).replace(/ de .*/,"")}`:`Tu mejor día fue el ${largo(k).split(" ")[0]}`;
+     el.innerHTML=`${esc(cuando)}, con <b>${esc(fmtMin(mx))}</b>${top&&Object.keys(datos[i]).length>1?", sobre todo "+esc(top):""}.`}}
+  {const per=hModo==="ano"?"del año "+a.getFullYear():hModo==="mes"?"de "+MESES[a.getMonth()]:(ks[0]===lunes(h)?"de esta semana":"de esa semana");
+   barrasCat($("hTot"),tot);$("hTotSub").textContent=total?`Todo lo que registraste ${per}.`:""}
 }
 function objSem(l){const os=S.semanas.w[l]||[];return {l,os,t:os.length,c:os.filter(o=>progObj(o,l)>=o.n).length}}
-function renderHObj(P,ks){
-  const h=hoy();let cols,per;
+function renderHObj(P,ks,modo){
+  const h=hoy(),hModo=modo||"sem";let cols,per;
   if(hModo==="sem"){const l0=lunes(ks[0]);cols=Array.from({length:8},(_,i)=>add(l0,(i-7)*7)).map((l,i)=>{const w=objSem(l),a=parse(l);asegurarMes(l);asegurarMes(add(l,6));return {...w,ws:[w],lab:String(a.getDate()),sub:(i===0||parse(add(l,-7)).getMonth()!==a.getMonth())?MESES[a.getMonth()].slice(0,3):"",cur:l===lunes(h)}});per="en las últimas 8 semanas"}
   else if(hModo==="mes"){const ls=[...new Set(ks.map(lunes))].filter(l=>ks.includes(l)&&l<=h).sort();cols=ls.map((l,i)=>{const w=objSem(l),a=parse(l),z=parse(add(l,6));return {...w,ws:[w],lab:`Sem ${i+1}`,sub:`${a.getDate()}–${z.getDate()}`,cur:l===lunes(h)}});per="este mes"}
   else{const ls=[...new Set(ks.map(lunes))].filter(l=>ks.includes(l)&&l<=h).sort();cols=Array.from({length:12},(_,m)=>{const ws=ls.filter(l=>parse(l).getMonth()===m).map(objSem);return {ws,t:ws.reduce((s,w)=>s+w.t,0),c:ws.reduce((s,w)=>s+w.c,0),lab:MESES[m].slice(0,3),cur:parse(h).getFullYear()===parse(ks[0]).getFullYear()&&m===parse(h).getMonth()}});per="en el año"}
   if(hModo==="mes"&&parse(ks[0]).getMonth()!==parse(h).getMonth())per="en "+MESES[parse(ks[0]).getMonth()];
   const t=cols.reduce((s,x)=>s+x.t,0),c=cols.reduce((s,x)=>s+x.c,0);
-  if(!t){$("hObj").innerHTML=`<p class="empty" style="padding:6px 0">No planeaste objetivos ${per}. Agrégalos en Plan y aquí verás cuántos cumples semana a semana.</p>`;return}
+  if(!t){$("hObj").innerHTML=`<p class="empty" style="padding:6px 0">No planeaste objetivos ${per}. Cuando los agregues, aquí verás cuántos cumples semana a semana.</p>`;return}
   const pct=Math.round(c/t*100),mx=Math.max(...cols.map(x=>x.t));
   const cab=`<div class="obh"><b>${c} de ${t}</b><span class="mute">objetivos cumplidos ${per} · ${pct}%</span></div>`;
   const graf=`<div class="ocols" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(x=>`<div class="oc${x.cur?" cur":""}" title="${esc(x.lab)}: ${x.c} de ${x.t}"><span class="ocn">${x.t?x.c+"/"+x.t:"&nbsp;"}</span><div class="ocb">${x.t?`<div class="oct" style="height:${x.t/mx*100}%"><i style="height:${x.c/x.t*100}%"></i></div>`:`<span class="ocv">sin objetivos</span>`}</div><span class="ocl">${esc(x.lab)}${x.sub?`<br><small>${esc(x.sub)}</small>`:"<br>&nbsp;"}</span></div>`).join("")}</div><div class="leg"><span><i class="dot" style="background:var(--g)"></i>Cumplidos</span><span><i class="dot" style="background:var(--soft);outline:1px solid var(--edge)"></i>Propuestos</span></div>`;
@@ -1386,6 +1499,94 @@ function renderHObj(P,ks){
   if(rep.length){const top=rep[0],low=rep[rep.length-1];ins=`<div class="res" style="margin-top:12px">${rep.slice(0,5).map(x=>`<div class="rr${x===top&&x.ok?" best":""}"><span style="overflow-wrap:anywhere">${esc(x.n)}</span><span class="tr"><i style="width:${x.ok/x.s*100}%"></i></span><span class="n">${x.ok} de ${x.s} sem.</span></div>`).join("")}</div>`+(rep.length>1&&low.ok/low.s<top.ok/top.s?`<p class="hl" style="margin-top:10px">Lo más constante: <b>${esc(top.n)}</b>. Lo que más te cuesta: <b>${esc(low.n)}</b>; prueba bajarle la meta una semana.</p>`:"")}
   $("hObj").innerHTML=cab+graf+ins;
 }
+// ---- Bitácora: todo lo que hiciste, por día ----
+let bMes=hoy().slice(0,7),bMesTocado=false,bCat="",volverSel=null;
+function pintarHSeg(){$("hBit").hidden=hSeg!=="bit";$("hResu").hidden=hSeg!=="res";document.querySelectorAll("[data-hseg]").forEach(b=>{const on=b.dataset.hseg===hSeg;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
+const nomCat=c=>CAT[c]?CAT[c].n:c||"";
+// Lo hecho en un día: actividades, lo tachado de la lista y las tareas completadas ese día.
+function hechoDe(k){const d=dia(k),out=[];
+  d.a.forEach(a=>{const c=nomCat(a.c);out.push({tipo:"a",id:a.id,k,t:a.t||c,cat:a.t?c:"",min:+a.min||0,h:a.h||"",det:""})});
+  d.p.filter(p=>p.done).forEach(p=>out.push({tipo:"p",id:p.id,k,t:p.t,cat:nomCat(p.c),min:0,h:p.hh||"",det:""}));
+  return out}
+function tareasPorDia(){const m={};S.notas.items.forEach(n=>{if(!n.done)return;const k=diaHecha(n);if(!k)return;(m[k]=m[k]||[]).push({tipo:"n",id:n.id,k,t:titulo(n),cat:n.tema||"",min:0,h:n.hh||"",det:detalles(n)})});return m}
+const mesesAtras=n=>{const d=parse(hoy()),o=[];for(let i=0;i<n;i++)o.push(key(new Date(d.getFullYear(),d.getMonth()-i,1)).slice(0,7));return o};
+function diasDeMes(m){const[y,mm]=m.split("-").map(Number),n=new Date(y,mm,0).getDate();return Array.from({length:n},(_,i)=>m+"-"+pad(i+1))}
+// Todas las entradas de un conjunto de meses, de la más reciente a la más vieja.
+function entradas(meses){const tp=tareasPorDia(),h=hoy(),out=[];
+  meses.forEach(m=>{asegurarMes(m+"-01");diasDeMes(m).filter(k=>k<=h).forEach(k=>{out.push(...hechoDe(k),...(tp[k]||[]))})});
+  return out.sort((a,b)=>(b.k+(b.h||"00:00")).localeCompare(a.k+(a.h||"00:00")))}
+const mesesBit=()=>{const ms=new Set(mesesAtras(24));S.notas.items.forEach(n=>{const k=n.done&&diaHecha(n);if(k)ms.add(k.slice(0,7))});return [...ms].sort().reverse()};
+const MESL=m=>{const[y,mm]=m.split("-").map(Number);return MESES[mm-1].replace(/^./,c=>c.toUpperCase())+(y!==parse(hoy()).getFullYear()?" "+y:"")};
+// Resalta lo buscado sin importar acentos ni mayúsculas.
+function marcarTx(t,q){t=String(t||"");if(!q)return esc(t);let nt="",map=[];[...t].forEach((ch,i)=>{const n=norm(ch);for(const c of n){nt+=c;map.push(i)}});
+  const chars=[...t],on=new Array(chars.length).fill(false);let i=nt.indexOf(q);while(i>=0&&q){for(let j=i;j<i+q.length;j++)on[map[j]]=true;i=nt.indexOf(q,i+q.length)}
+  let o="",abierto=false;chars.forEach((ch,j)=>{if(on[j]&&!abierto){o+="<mark>";abierto=true}if(!on[j]&&abierto){o+="</mark>";abierto=false}o+=esc(ch)});return o+(abierto?"</mark>":"")}
+const OK='<span class="bok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>';
+const subE=e=>[e.cat,e.min?fmtMin(e.min):""].filter(Boolean).join(" · ");
+function cabDia(k){const h=hoy(),d=parse(k),nom=largo(k).replace(/ de .*/,"");return k===h?"Hoy, "+nom:k===add(h,-1)?"Ayer, "+nom:nom.replace(/^./,c=>c.toUpperCase())}
+function renderBit(){
+  const q=norm($("bBus").value.trim()),ms=mesesBit();
+  if(q&&!bMesTocado)bMes="todos";if(!q&&!bMesTocado)bMes=hoy().slice(0,7);
+  const meses=bMes==="todos"?ms:[bMes];
+  let es=entradas(meses);
+  const cats=[...new Set(es.map(e=>e.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));if(bCat&&!cats.includes(bCat))cats.push(bCat);
+  $("bFil").innerHTML=`<label class="chip on bmes"><span class="vh">Mes</span><select id="bMesSel" aria-label="Mes">${[["todos","Todos los meses"],...ms.filter(m=>m<=hoy().slice(0,7)).map(m=>[m,MESL(m)])].map(([v,t])=>`<option value="${v}"${v===bMes?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`+
+    [["","Todas"],...cats.map(c=>[c,c])].map(([v,t])=>`<button type="button" class="chip${bCat===v?" on":""}" aria-pressed="${bCat===v}" data-bcat="${esc(v)}">${esc(t)}</button>`).join("");
+  if(bCat)es=es.filter(e=>e.cat===bCat);
+  if(q)es=es.filter(e=>norm([e.t,e.cat,e.det].join(" ")).includes(q));
+  const el=$("bLista");
+  if(!es.length){el.innerHTML=`<p class="empty">${q?"No encontré nada con «"+esc($("bBus").value.trim())+"».":bMes==="todos"?"Aún no hay nada en tu historial.":"No hay nada en "+esc(MESL(bMes))+(bCat?" con "+esc(bCat):"")+"."}</p>`;return}
+  const tag=e=>e.tipo==="n"?`n:${e.id}`:`${e.tipo}:${e.k}:${e.id}`;
+  if(q){const tot=es.reduce((s,e)=>s+e.min,0);let o=`<p class="bsum">${es.length} resultado${es.length===1?"":"s"}${tot?" · "+esc(fmtMin(tot))+" en total":""}</p>`,m0="";
+    es.forEach(e=>{const m=e.k.slice(0,7);if(m!==m0){o+=`<p class="bmesl">${esc(MESL(m))}</p>`;m0=m}const d=parse(e.k);
+      o+=`<button type="button" class="bres" data-bt="${tag(e)}"><span class="bcal" aria-hidden="true"><i></i><b>${d.getDate()}</b><small>${MESES[d.getMonth()].slice(0,3)}</small></span><span class="btx"><b>${marcarTx(e.t,q)}</b>${subE(e)?`<small>${marcarTx(subE(e),q)}</small>`:""}</span><span class="vh">${esc(largo(e.k))}</span></button>`});
+    el.innerHTML=o;return}
+  const porDia=new Map();es.forEach(e=>{if(!porDia.has(e.k))porDia.set(e.k,[]);porDia.get(e.k).push(e)});
+  el.innerHTML=[...porDia].map(([k,xs])=>{const mn=xs.reduce((s,e)=>s+e.min,0);return `<div class="card bday"><div class="bdh"><h3>${esc(cabDia(k))}</h3><span>${xs.length} cosa${xs.length===1?"":"s"}${mn?" · "+esc(fmtMin(mn)):""}</span></div>${xs.map(e=>`<button type="button" class="be" data-bt="${tag(e)}">${OK}<span class="btx"><b>${esc(e.t)}</b>${subE(e)?`<small>${esc(subE(e))}</small>`:""}</span><span class="bhr">${esc(e.h)}</span></button>`).join("")}</div>`}).join("");
+}
+$("bBus").addEventListener("input",()=>renderBit());
+$("bFil").addEventListener("change",e=>{if(e.target.id==="bMesSel"){bMes=e.target.value;bMesTocado=true;renderBit()}});
+$("bFil").addEventListener("click",e=>{const b=e.target.closest("[data-bcat]");if(b){bCat=b.dataset.bcat;renderBit()}});
+$("bLista").addEventListener("click",e=>{const b=e.target.closest("[data-bt]");if(!b)return;const[t,x,y]=b.dataset.bt.split(":");
+  if(t==="n"){if(S.notas.items.some(n=>n.id===x))abrirTD(x);return}
+  const it=(t==="a"?dia(x).a:dia(x).p).find(z=>z.id===y);if(!it)return;
+  volverSel=sel;sel=x;if(t==="a")abrirAct(it);else abrirPend(it)});
+// ---- Exportar ----
+let xPer="mes",xCats=new Set(),xFmt="pdf";
+function xRango(){const h=hoy();if(xPer==="sem"){const l=lunes(h);return [l,add(l,6)]}if(xPer==="mes")return [h.slice(0,7)+"-01",diasDeMes(h.slice(0,7)).pop()];
+  const a=$("xDe").value||h,b=$("xA").value||h;return a<=b?[a,b]:[b,a]}
+function xMeses([a,b]){const o=[];let m=a.slice(0,7);while(m<=b.slice(0,7)){o.push(m);const[y,mm]=m.split("-").map(Number);m=key(new Date(y,mm,1)).slice(0,7)}return o}
+function xDatos(){const r=xRango();return entradas(xMeses(r)).filter(e=>e.k>=r[0]&&e.k<=r[1]&&(!xCats.size||xCats.has(e.cat))).reverse()}
+function pintarExp(){const r=xRango(),es=entradas(xMeses(r)).filter(e=>e.k>=r[0]&&e.k<=r[1]),cats=[...new Set(es.map(e=>e.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+  [...xCats].forEach(c=>{if(!cats.includes(c))xCats.delete(c)});
+  const ch=(attr,v,t,on,rol)=>`<button type="button" role="${rol}" aria-checked="${on}" class="chip${on?" on":""}" ${attr}="${esc(v)}">${esc(t)}</button>`;
+  $("xPers").innerHTML=[["sem","Esta semana"],["mes","Este mes"],["otro","Elegir…"]].map(([v,t])=>ch("data-xp",v,t,xPer===v,"radio")).join("");
+  $("xRangoW").style.display=xPer==="otro"?"":"none";
+  $("xCatsC").innerHTML=ch("data-xc","","Todas",!xCats.size,"checkbox")+cats.map(c=>ch("data-xc",c,c,xCats.has(c),"checkbox")).join("");
+  $("xFmts").innerHTML=[["pdf","PDF para compartir"],["csv","Excel (CSV)"]].map(([v,t])=>ch("data-xf",v,t,xFmt===v,"radio")).join("");
+  const ds=xDatos(),mn=ds.reduce((s,e)=>s+e.min,0),per=xPer==="sem"?"Esta semana":xPer==="mes"?MESL(hoy().slice(0,7)):`${fDia(r[0])} al ${fDia(r[1])}`;
+  $("xRes").innerHTML=`<b>${esc(per)}${xCats.size?" · "+esc([...xCats].join(", ")):""}</b><br>${ds.length} registro${ds.length===1?"":"s"}${mn?" · "+esc(fmtMin(mn)):""}`;
+  $("xIr").disabled=!ds.length}
+function abrirExp(){if(!$("xDe").value){$("xDe").value=add(hoy(),-30);$("xA").value=hoy()}xMeses(xRango()).forEach(m=>asegurarMes(m+"-01"));pintarExp();abrirOv("ovExp",$("xIr"))}
+$("bExp").onclick=abrirExp;$("xCerrar").onclick=()=>cerrarOv("ovExp");
+$("ovExp").addEventListener("click",e=>{const b=e.target.closest("[data-xp],[data-xc],[data-xf]");if(!b)return;const d=b.dataset;
+  if(d.xp){xPer=d.xp;xMeses(xRango()).forEach(m=>asegurarMes(m+"-01"))}else if(d.xc!==undefined){if(!d.xc)xCats.clear();else xCats.has(d.xc)?xCats.delete(d.xc):xCats.add(d.xc)}else if(d.xf)xFmt=d.xf;pintarExp()});
+["xDe","xA"].forEach(id=>$(id).addEventListener("change",()=>{xMeses(xRango()).forEach(m=>asegurarMes(m+"-01"));pintarExp()}));
+const TIPO={a:"Actividad",p:"Lista de hoy",n:"Tarea"};
+function csvDe(ds){const q=v=>{v=String(v==null?"":v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return "\ufeff"+[["Fecha","Hora","Tipo","Título","Categoría","Minutos","Detalles"],...ds.map(e=>[e.k,e.h,TIPO[e.tipo],e.t,e.cat,e.min||"",e.det])].map(r=>r.map(q).join(",")).join("\r\n")}
+function htmlDe(ds,tit){const porDia=new Map();ds.forEach(e=>{if(!porDia.has(e.k))porDia.set(e.k,[]);porDia.get(e.k).push(e)});const mn=ds.reduce((s,e)=>s+e.min,0);
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(tit)}</title><style>body{font:13px/1.45 system-ui,sans-serif;color:#17210f;margin:28px}h1{font-size:20px;margin:0}p.s{color:#56624c;margin:2px 0 16px}h2{font-size:14px;margin:16px 0 4px;border-bottom:1px solid #ccc;padding-bottom:2px}table{width:100%;border-collapse:collapse}td{padding:3px 6px 3px 0;vertical-align:top}td.h{width:48px;color:#56624c}td.m{text-align:right;white-space:nowrap}small{color:#56624c}</style></head><body><h1>${esc(tit)}</h1><p class="s">${ds.length} registro${ds.length===1?"":"s"}${mn?" · "+esc(fmtMin(mn)):""} · Senda</p>${[...porDia].map(([k,xs])=>`<h2>${esc(largo(k).replace(/^./,c=>c.toUpperCase()))}</h2><table>${xs.map(e=>`<tr><td class="h">${esc(e.h)}</td><td><b>${esc(e.t)}</b>${e.cat?` <small>· ${esc(e.cat)}</small>`:""}${e.det?`<br><small>${esc(e.det)}</small>`:""}</td><td class="m">${e.min?esc(fmtMin(e.min)):""}</td></tr>`).join("")}</table>`).join("")}</body></html>`}
+async function exportar(){const ds=xDatos();if(!ds.length)return;const r=xRango(),nom=`senda-historial-${r[0]}-a-${r[1]}`;
+  if(xFmt==="csv"){const b=new Blob([csvDe(ds)],{type:"text/csv;charset=utf-8"});const f=new File([b],nom+".csv",{type:"text/csv"});
+    if(navigator.canShare&&tactil()&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Historial de Senda"});return}catch(e){if(e&&e.name==="AbortError")return}}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nom+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Se descargó el archivo CSV",null);return}
+  // PDF: se abre la ventana de imprimir, donde se elige «Guardar como PDF» o compartir.
+  const tit=`Historial · ${xPer==="sem"?"Esta semana":xPer==="mes"?MESL(hoy().slice(0,7)):fDia(r[0])+" al "+fDia(r[1])}${xCats.size?" · "+[...xCats].join(", "):""}`;
+  const fr=document.createElement("iframe");fr.setAttribute("aria-hidden","true");fr.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";document.body.appendChild(fr);
+  const dd=fr.contentWindow.document;dd.open();dd.write(htmlDe(ds,tit));dd.close();
+  setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){}setTimeout(()=>fr.remove(),60000)},200)}
+$("xIr").onclick=()=>{exportar();cerrarOv("ovExp")};
 $("hSem").onclick=()=>{hModo="sem";dibujar()};$("hMes").onclick=()=>{hModo="mes";dibujar()};$("hAno").onclick=()=>{hModo="ano";dibujar()};
 $("hPrev").onclick=()=>{const d=parse(hRef);if(hModo==="sem")hRef=add(lunes(hRef),-7);else if(hModo==="ano")hRef=key(new Date(d.getFullYear()-1,0,1));else hRef=key(new Date(d.getFullYear(),d.getMonth()-1,1));dibujar()};
 $("hNext").onclick=()=>{const d=parse(hRef);if(hModo==="sem")hRef=add(lunes(hRef),7);else if(hModo==="ano")hRef=key(new Date(d.getFullYear()+1,0,1));else hRef=key(new Date(d.getFullYear(),d.getMonth()+1,1));dibujar()};
@@ -1461,7 +1662,7 @@ $("impFile").onchange=async e=>{
     const dias=ks.filter(k=>k.startsWith("mes-")).reduce((n,k)=>n+Object.keys((j.docs[k]&&j.docs[k].dias)||{}).length,0);
     const nf=Object.keys(j.fotos||{}).length;
     impDatos=j;
-    $("impTx").textContent=`Respaldo${j.exportado?" del "+String(j.exportado).slice(0,10):""}: ${((j.docs.metas||{}).items||[]).length} metas, ${((j.docs.notas||{}).items||[]).length} notas, ${dias} días registrados y ${nf} foto${nf===1?"":"s"}. Esto reemplaza lo que tengas en esta cuenta.`;
+    $("impTx").textContent=`Respaldo${j.exportado?" del "+String(j.exportado).slice(0,10):""}: ${((j.docs.metas||{}).items||[]).length} metas, ${((j.docs.notas||{}).items||[]).length} tareas, ${dias} días registrados y ${nf} foto${nf===1?"":"s"}. Esto reemplaza lo que tengas en esta cuenta.`;
     $("impBox").hidden=false;
   }catch(err){$("impEstado").textContent="Ese archivo no es un respaldo de Senda."}
 };
@@ -1551,11 +1752,11 @@ document.addEventListener("click",e=>{
   const c=e.target.closest(".swc");if(swAb&&c&&c.parentNode===swAb){e.stopPropagation();e.preventDefault();swCerrar()}
 },true);
 // ---- hojas ----
-const HOJAS=["ovTD","ovMetaD","ovMeta","ovAct","ovPend","ovAdd"];
+const HOJAS=["ovExp","ovTD","ovMetaD","ovMeta","ovAct","ovPend","ovAdd"];
 let ovFoco=null;
 const tactil=()=>!matchMedia("(hover:hover) and (pointer:fine)").matches;
 function abrirOv(id,foco,sinTeclado){if(id!=="ov")ovFoco=document.activeElement;$(id).classList.add("on");if(foco&&!(sinTeclado||(tactil()&&/INPUT|TEXTAREA/.test(foco.tagName)&&id!=="ov")))setTimeout(()=>foco.focus(),40);else setTimeout(()=>{const s=$(id).querySelector(".sheet");if(s){s.tabIndex=-1;s.focus({preventScroll:true})}},40)}
-function cerrarOv(id){$(id).classList.remove("on")}
+function cerrarOv(id){$(id).classList.remove("on");if(volverSel!==null&&(id==="ovAct"||id==="ovPend"))setTimeout(()=>{if(volverSel===null)return;sel=volverSel;volverSel=null;render()},0)}
 HOJAS.forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)cerrarOv(id)}));
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||$("ovNC").classList.contains("on"))return;const id=HOJAS.find(x=>$(x).classList.contains("on"));if(id)cerrarOv(id)});
 $("addCerrar").onclick=()=>cerrarOv("ovAdd");$("pCerrar").onclick=()=>cerrarOv("ovPend");$("aCerrar").onclick=()=>cerrarOv("ovAct");$("mCerrar").onclick=()=>cerrarOv("ovMeta");$("mdCerrar").onclick=()=>{cerrarOv("ovMetaD");mdId=null};
@@ -1566,7 +1767,7 @@ $("ovAdd").addEventListener("click",e=>{const b=e.target.closest("[data-add]");i
 let pEd=null,aEd=null;
 function abrirPend(p){pEd=p?p.id:null;const h=hoy();$("pTit").textContent=p?"Editar":sel===h?"A mi lista de hoy":"A la lista "+(sel===add(h,-1)?"de ayer":"del "+largo(sel).replace(/ de .*/,""));
   $("pTx").value=p?p.t:"";if(p)$("pCat").value=p.c;if(!CATS.some(c=>c[0]===$("pCat").value)&&CATS.length)$("pCat").value=CATS.some(c=>c[0]==="personal")?"personal":CATS[0][0];
-  $("pGuardar").textContent=p?"Guardar":"Agregar a mi lista";$("pBorrar").hidden=!p;renderPCats();abrirOv("ovPend",$("pTx"),!!p)}
+  $("pGuardar").textContent=p?"Guardar":"Agregar a mi lista";$("pBorrar").hidden=!p;renderPCats();pR=p&&p.r&&!p.done?p.r:"";pROtra=false;renderPRec();abrirOv("ovPend",$("pTx"),!!p)}
 function abrirAct(a){aEd=a?a.id:null;$("aTit").textContent=a?"Editar registro":sel===hoy()?"Algo que hice":"Algo que hice "+(sel===add(hoy(),-1)?"ayer":"el "+largo(sel).replace(/ de .*/,""));
   if(a)aCat=a.c;if(a){aObj=a.o!==undefined?a.o:(objsDe(a.c).length===1?objsDe(a.c)[0].id:"");aSi=!!aObj}else{aSi=false;aObj=""}renderAObjs();pintarMin(a&&a.min?+a.min:30);$("aTx").value=a?a.t||"":"";$("aGuardar").textContent=a?"Guardar":"Registrar";$("aBorrar").hidden=!a;renderACats();abrirOv("ovAct",$("aTx"),!!a)}
 $("pBorrar").onclick=()=>{const id=pEd;cerrarOv("ovPend");if(id)borrarItem("p",id)};
@@ -1583,7 +1784,8 @@ function llenarSelects(){
 llenarSelects();
 
 $("fPend").onsubmit=e=>{e.preventDefault();const t=$("pTx").value.trim();if(!t){$("pTx").focus();return}
-  if(pEd){const p=dia(sel,true).p.find(x=>x.id===pEd);if(p){p.t=t;p.c=$("pCat").value}}else dia(sel,true).p.push({id:uid(),t,c:$("pCat").value,done:false});
+  const r=sel===hoy()&&pR&&futuro(sel,pR)?pR:"";
+  if(pEd){const p=dia(sel,true).p.find(x=>x.id===pEd);if(p){p.t=t;p.c=$("pCat").value;if(sel===hoy())p.r=r}}else dia(sel,true).p.push({id:uid(),t,c:$("pCat").value,done:false,...(r?{r}:{})});
   $("pTx").value="";cerrarOv("ovPend");marcar(mesDe(sel));render();if(!pEd)toast(sel===hoy()?"Agregado a tu lista de hoy":"Agregado a esa lista",null)};
 $("fAct").onsubmit=e=>{e.preventDefault();const t=$("aTx").value.trim(),min=Math.max(0,Math.min(900,parseInt($("aMin").value)||0));const n=new Date();
   if(aEd){const a=dia(sel,true).a.find(x=>x.id===aEd);if(a){a.c=aCat;a.t=t;a.min=min;a.o=aSi?aObj:""}}else dia(sel,true).a.push({id:uid(),c:aCat,t,min,o:aSi?aObj:"",h:sel===hoy()?pad(n.getHours())+":"+pad(n.getMinutes()):""});
@@ -1623,7 +1825,7 @@ document.addEventListener("click",e=>{
   if(ds.eseg!==undefined){nHechas=ds.eseg==="1";renderNotas();return}
   if(ds.pseg){pSeg(ds.pseg);return}
   if(ds.nf!==undefined){nFil=ds.nf;renderNotas();return}
-  if(ds.hc){hCat=ds.hc;dibujar();return}
+  if(ds.hseg){hSeg=ds.hseg==="res"?"res":"bit";pintarHSeg();dibujar();return}
   if(ds.nfe!==undefined){const h=hoy();nElegir=ds.nfe==="otra";if(ds.nfe==="")$("nEnt").value="";else if(ds.nfe==="hoy")$("nEnt").value=h;else if(ds.nfe==="man")$("nEnt").value=add(h,1);renderFechas();if(nElegir){const i=$("nEnt");i.focus();try{i.showPicker()}catch(e){}}return}
   if(ds.nt!==undefined){nTema=ds.nt==="+ Otra"?($("nTemaOtro").value.trim()||"Otro"):ds.nt;renderTemas();if(!$("nTemaOtro").hidden)$("nTemaOtro").focus();return}
   if(ds.fq!==undefined){fotos.splice(+ds.fq,1);renderFotos();return}
@@ -1646,7 +1848,7 @@ function ruta(){let v=location.hash.slice(1);
   if(!VISTAS.includes(v))v="hoy";
   document.querySelectorAll("section.view").forEach(s=>{const on=s.id==="v-"+v;if(on&&vista!==v){s.classList.remove("entra-d","entra-i");void s.offsetWidth;s.classList.add(VISTAS.indexOf(v)>VISTAS.indexOf(vista)?"entra-d":"entra-i")}s.classList.toggle("on",on)});
   document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.v===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  window.scrollTo(0,0);vista=v;swCerrar();setHeader();dibujar();drawScene()}
+  window.scrollTo(0,0);vista=v;swCerrar();setHeader();dibujar();drawScene();if(v==="plan")renderHObj(null,[0,1,2,3,4,5,6].map(i=>add(lunes(hoy()),i)),"sem")}
 window.addEventListener("hashchange",ruta);ruta();
 // atajos del ícono (manifest): ?ir=registrar o ?ir=pendiente
 {const ir=new URLSearchParams(location.search).get("ir");if(ir){history.replaceState(null,"",location.pathname+location.hash);if(ir==="registrar")setTimeout(()=>abrirAct(),350);else if(ir==="pendiente")setTimeout(()=>abrirPend(),350);else if(ir==="tarea")setTimeout(()=>abrir(),350)}}
